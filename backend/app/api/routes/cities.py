@@ -10,7 +10,7 @@ from app.repositories.region_repository import RegionRepository
 from app.schemas.availability import AvailabilityCollection, CityStatistics
 from app.schemas.city import CityCreate, CityOut, CityUpdate
 from app.schemas.region import RegionCollection, RegionCreate, RegionFeature, RegionOut, RegionProperties
-from app.services import availability_service
+from app.services import availability_service, evaluation_service
 from app.services.errors import ConflictError, NotFoundError
 
 router = APIRouter(prefix="/cities", tags=["cidades"])
@@ -106,3 +106,15 @@ async def city_availability(
 @router.get("/{city_id}/statistics", response_model=CityStatistics)
 async def city_statistics(city_id: int, _: AdminUser, session: SessionDep):
     return await availability_service.city_statistics(session, city_id)
+
+
+@router.get("/{city_id}/prediction-evaluation", response_model=evaluation_service.PredictionEvaluation)
+async def prediction_evaluation(
+    city_id: int,
+    _: AdminUser,
+    session: SessionDep,
+    since: datetime | None = None,
+    until: datetime | None = None,
+):
+    """Compara a chance mostrada nas viagens com o feedback real (taxa de sucesso por classe e Brier)."""
+    return await evaluation_service.evaluate(session, city_id, since, until)

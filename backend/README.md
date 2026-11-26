@@ -1,6 +1,12 @@
 # ParkFinder: back-end (FastAPI + PostGIS)
 
-API REST do ParkFinder. Ela recebe as contribuições dos motoristas ("encontrei vaga?" sim/não + GPS), associa cada uma à região urbana por operação espacial (`ST_Contains`) e classifica a disponibilidade de cada região numa janela temporal recente (Seção 4.6 do TCC I).
+API REST do ParkFinder. Fluxo principal do app:
+
+1. O motorista escolhe **para onde vai** (busca de endereço ou toque no mapa).
+2. A API devolve a **chance de estacionar** na região do destino e os **estacionamentos** próximos, inclusive os pagos.
+3. Ao chegar, o motorista responde se **conseguiu estacionar**. A resposta vira uma contribuição que alimenta o índice da região.
+
+Cada contribuição é associada à região por operação espacial (`ST_Contains`). A disponibilidade é classificada numa janela temporal recente (Seção 4.6 do TCC I). Cada viagem guarda a chance mostrada, o que permite avaliar as previsões com o resultado real.
 
 ## Pilha
 - **FastAPI + Pydantic**: API e documentação automática (Swagger em `/docs`)
@@ -30,12 +36,20 @@ app/
 | POST | `/auth/register` | público | Cadastrar-se |
 | POST | `/auth/login` | público | Fazer login (OAuth2 form: `username`=e-mail) |
 | GET | `/users/me` | usuário | Perfil |
-| POST | `/parking-records` | usuário | Registrar ocorrência de vaga |
+| GET | `/geocode/search?q=` · `/geocode/reverse` | usuário | "Para onde você vai?" (proxy do Nominatim) |
+| POST | `/trips` | usuário | Iniciar viagem: chance no destino + estacionamentos próximos |
+| GET | `/trips/current` · `/trips/me` | usuário | Viagem em andamento e histórico de viagens |
+| POST | `/trips/{id}/arrive` · `/trips/{id}/feedback` · `/trips/{id}/cancel` | usuário | Chegada, "conseguiu estacionar?" e cancelamento |
+| GET | `/users/me/progress` | usuário | Pontos, nível, conquistas, sequência e motoristas ajudados |
+| POST | `/parking-records` | usuário | Contribuição espontânea ("vagas aqui agora?") |
 | GET | `/parking-records/me` | usuário | Consultar histórico |
 | GET | `/cities` · `/cities/{id}/regions` | público | Consultar mapa (GeoJSON) |
 | GET | `/cities/{id}/availability` | público | Consultar disponibilidade (GeoJSON + classificação) |
 | GET | `/regions/locate?latitude=&longitude=` | público | Região onde o usuário está |
 | GET | `/regions/{id}/availability` | público | Disponibilidade de uma região |
+| GET | `/cities/{id}/parking-lots` · `/parking-lots/nearby` | público | Estacionamentos da cidade / perto de um ponto |
+| POST/PATCH/DELETE | `/cities/{id}/parking-lots` · `/parking-lots/{id}` | admin | Gerenciar estacionamentos (levantamento de campo) |
+| GET | `/cities/{id}/prediction-evaluation` | admin | Avaliação das previsões (sucesso por classe, Brier) |
 | GET/PATCH | `/users` · `/users/{id}` | admin | Gerenciar usuários |
 | POST/PATCH/DELETE | `/cities…` · `/cities/{id}/regions` · `/regions/{id}` | admin | Gerenciar cidades monitoradas |
 | GET | `/parking-records` | admin | Visualizar registros |
@@ -48,7 +62,11 @@ app/
 - Classes: alta (ID ≥ 0,70), média (0,40 ≤ ID < 0,70), baixa (ID < 0,40). Com menos de 5 contribuições, a região fica como `insufficient`.
 - Cada usuário conta **uma vez por região** na janela; vale a contribuição mais recente.
 - Pontos fora de qualquer região são guardados com `region_id = null`.
-- Data e hora vêm do servidor, não do aparelho.
+- Data e hora vêm do servidor, não do aparelho. O feedback de viagem é datado na **chegada** e aceito por até 3 h.
+- Pontos: 10 por feedback de viagem e 5 por contribuição espontânea, no máximo uma vez por região a cada hora.
+
+### Geocodificação
+A busca de destino passa pelo back-end, que respeita a [política do Nominatim](https://operations.osmfoundation.org/policies/nominatim/): 1 req/s, cache e busca só ao confirmar. **Defina `NOMINATIM_USER_AGENT` com um contato seu** (ex.: `ParkFinder-TCC/0.3 (seu-email@exemplo.com)`), como a política exige.
 
 ## Como rodar (Docker)
 Na raiz do repositório:
@@ -56,6 +74,8 @@ Na raiz do repositório:
 docker compose up -d --build
 # Regiões de Ouro Branco (5 do estudo de caso):
 docker compose exec backend python -m app.cli.seed_regions /data/regioes/ouro_branco_bairros_voronoi.geojson --city "Ouro Branco" --state MG
+# Estacionamentos do OpenStreetMap (9 em Ouro Branco):
+docker compose exec backend python -m app.cli.seed_parking_lots /data/raw/osm_ouro_branco_estacionamentos_2026-11-26.json --city "Ouro Branco" --state MG
 # Administrador:
 docker compose exec backend python -m app.cli.create_admin --email admin@example.com
 ```

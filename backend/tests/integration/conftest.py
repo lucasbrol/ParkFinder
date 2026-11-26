@@ -57,7 +57,7 @@ async def engine(migrated_db):
     eng = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
     async with eng.begin() as conn:
         await conn.execute(text(
-            "TRUNCATE users, cities, regions, parking_records, predictions, statistics RESTART IDENTITY CASCADE"
+            "TRUNCATE users, cities, regions, parking_records, predictions, statistics, trips, parking_lots RESTART IDENTITY CASCADE"
         ))
     yield eng
     await eng.dispose()

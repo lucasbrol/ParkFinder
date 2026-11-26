@@ -3,13 +3,13 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api.routes import auth, cities, parking_records, regions, users
+from app.api.routes import auth, cities, geocode, parking_lots, parking_records, regions, trips, users
 from app.core.config import settings
 from app.services.errors import DomainError
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
-    version="0.2.0",
+    version="0.3.0",
     description=(
         "API do ParkFinder: auxílio ao estacionamento urbano baseado em crowdsensing "
         "e dados geoespaciais (TCC — Sistemas de Informação, UFV-CRP)."
@@ -35,5 +35,5 @@ async def health() -> dict:
     return {"status": "ok"}
 
 
-for module in (auth, users, cities, regions, parking_records):
+for module in (auth, users, cities, regions, trips, parking_records, parking_lots, geocode):
     app.include_router(module.router, prefix=settings.API_V1_PREFIX)

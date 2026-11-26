@@ -2,7 +2,7 @@
 from datetime import datetime
 
 from geoalchemy2 import Geometry
-from sqlalchemy import DateTime, ForeignKey, Index, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -14,6 +14,7 @@ class ParkingRecord(Base):
         Index("ix_parking_records_location", "location", postgresql_using="gist"),
         # Acelera a contagem por região dentro da janela temporal.
         Index("ix_parking_records_region_recorded", "region_id", "recorded_at"),
+        CheckConstraint("origin IN ('spontaneous', 'trip')", name="ck_parking_records_origin"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -30,6 +31,8 @@ class ParkingRecord(Base):
     )
     # Precisão informada pelo GPS do aparelho, em metros (opcional).
     accuracy_m: Mapped[float | None]
+    # "spontaneous" (botão "vagas aqui agora?") ou "trip" (feedback ao chegar ao destino).
+    origin: Mapped[str] = mapped_column(String(20), default="spontaneous", server_default="spontaneous")
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )

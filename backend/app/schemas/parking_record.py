@@ -22,6 +22,7 @@ class ParkingRecordOut(BaseModel):
     longitude: float
     found_spot: bool
     accuracy_m: float | None
+    origin: str = "spontaneous"
     recorded_at: datetime
     region_id: int | None
     region_name: str | None

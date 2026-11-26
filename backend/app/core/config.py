@@ -24,6 +24,21 @@ class Settings(BaseSettings):
     AVAILABILITY_HIGH_THRESHOLD: float = 0.70
     AVAILABILITY_MEDIUM_THRESHOLD: float = 0.40
 
+    # Fluxo de viagem (destino -> chance -> feedback).
+    TRIP_FEEDBACK_HOURS: int = 3
+    TRIP_FEEDBACK_MAX_DISTANCE_M: float = 500.0
+    NEARBY_LOTS_RADIUS_M: float = 800.0
+    NEARBY_LOTS_LIMIT: int = 5
+
+    # Fuso usado em métricas por dia (sequência de dias, "ajudados hoje").
+    TIMEZONE: str = "America/Sao_Paulo"
+
+    # Geocodificação (proxy para o Nominatim). A política de uso exige identificar
+    # a aplicação: defina NOMINATIM_USER_AGENT com um contato (ex.: seu e-mail).
+    NOMINATIM_URL: str = "https://nominatim.openstreetmap.org"
+    NOMINATIM_USER_AGENT: str = "ParkFinder-TCC/0.3"
+    GEOCODE_CACHE_SIZE: int = 500
+
     CORS_ORIGINS: list[str] = ["*"]
 
 

@@ -30,18 +30,20 @@ class ParkingRecordRepository:
         latitude: float,
         longitude: float,
         accuracy_m: float | None,
+        origin: str = "spontaneous",
+        recorded_at: datetime | None = None,
     ) -> tuple[int, datetime]:
-        stmt = (
-            insert(ParkingRecord)
-            .values(
-                user_id=user_id,
-                region_id=region_id,
-                found_spot=found_spot,
-                location=_point(longitude, latitude),
-                accuracy_m=accuracy_m,
-            )
-            .returning(ParkingRecord.id, ParkingRecord.recorded_at)
-        )
+        values = {
+            "user_id": user_id,
+            "region_id": region_id,
+            "found_spot": found_spot,
+            "location": _point(longitude, latitude),
+            "accuracy_m": accuracy_m,
+            "origin": origin,
+        }
+        if recorded_at is not None:  # ex.: feedback de viagem datado na chegada
+            values["recorded_at"] = recorded_at
+        stmt = insert(ParkingRecord).values(**values).returning(ParkingRecord.id, ParkingRecord.recorded_at)
         row = (await self.session.execute(stmt)).one()
         return row.id, row.recorded_at
 
@@ -53,6 +55,7 @@ class ParkingRecordRepository:
                 func.ST_X(ParkingRecord.location).label("longitude"),
                 ParkingRecord.found_spot,
                 ParkingRecord.accuracy_m,
+                ParkingRecord.origin,
                 ParkingRecord.recorded_at,
                 ParkingRecord.region_id,
                 Region.name.label("region_name"),

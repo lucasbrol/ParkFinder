@@ -5,6 +5,7 @@ from app.api.deps import AdminUser, CurrentUser, SessionDep
 from app.repositories.user_repository import UserRepository
 from app.schemas.user import UserAdminUpdate, UserOut
 from app.services.errors import NotFoundError
+from app.services.progress_service import Progress, user_progress
 
 router = APIRouter(prefix="/users", tags=["usuários"])
 
@@ -12,6 +13,12 @@ router = APIRouter(prefix="/users", tags=["usuários"])
 @router.get("/me", response_model=UserOut)
 async def me(user: CurrentUser):
     return user
+
+
+@router.get("/me/progress", response_model=Progress)
+async def my_progress(user: CurrentUser, session: SessionDep):
+    """Pontos, nível, conquistas, sequência de dias e motoristas ajudados."""
+    return await user_progress(session, user)
 
 
 @router.get("", response_model=list[UserOut])
