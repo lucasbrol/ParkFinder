@@ -1,92 +1,80 @@
-# Backend — Auxílio ao Estacionamento (FastAPI + PostGIS)
+# ParkFinder: back-end (FastAPI + PostGIS)
 
-API REST que recebe medições de vagas (crowdsensing e satélite) e permite
-consultá-las, inclusive por proximidade geográfica. Base inicial do TCC.
+API REST do ParkFinder. Ela recebe as contribuições dos motoristas ("encontrei vaga?" sim/não + GPS), associa cada uma à região urbana por operação espacial (`ST_Contains`) e classifica a disponibilidade de cada região numa janela temporal recente (Seção 4.6 do TCC I).
 
 ## Pilha
-- **FastAPI** — API e documentação automática (Swagger em `/docs`)
-- **SQLAlchemy 2.0 + GeoAlchemy2** — ORM com suporte geoespacial
-- **PostgreSQL + PostGIS** — persistência e consultas espaciais
-- **Alembic** — migrações de banco (versionamento do esquema)
-- **Pydantic** — validação de dados
-- **pytest** — testes automatizados
+- **FastAPI + Pydantic**: API e documentação automática (Swagger em `/docs`)
+- **SQLAlchemy 2 (assíncrono) + asyncpg + GeoAlchemy2**: acesso ao banco
+- **PostgreSQL + PostGIS**: persistência e operações espaciais, com índices GiST
+- **Alembic**: migrações do esquema
+- **PyJWT + bcrypt**: autenticação por token e hash de senhas
+- **pytest**: testes unitários e de integração
 
-## Estrutura
+## Estrutura (camadas)
 ```
-backend/
-├── app/
-│   ├── main.py            # ponto de entrada da API
-│   ├── core/config.py     # configurações (.env)
-│   ├── db/                # base declarativa e sessão
-│   ├── models/            # modelos (tabelas)
-│   ├── schemas/           # validação/serialização (Pydantic)
-│   └── api/               # rotas REST
-├── alembic/               # migrações de banco
-│   ├── env.py
-│   └── versions/          # cada migração (0001_initial, ...)
-├── tests/                 # testes (pytest)
-├── alembic.ini
-├── pytest.ini
-├── requirements.txt
-└── .env.example
+app/
+├── main.py              # cria a API, registra rotas e trata erros de domínio
+├── core/                # configurações (.env) e segurança (JWT, bcrypt)
+├── db/                  # base declarativa e sessão assíncrona
+├── models/              # entidades: User, City, Region, ParkingRecord, Prediction, Statistics
+├── schemas/             # contratos de entrada/saída (Pydantic, GeoJSON)
+├── repositories/        # acesso a dados e consultas espaciais
+├── services/            # regras de negócio (classificação, registro, autenticação)
+├── api/                 # dependências (deps.py) e rotas REST (routes/)
+└── cli/                 # comandos: carga de regiões e criação de administrador
 ```
 
-## Como rodar
+## Rotas principais (`/api/v1`)
+| Método | Rota | Quem | Caso de uso |
+|---|---|---|---|
+| POST | `/auth/register` | público | Cadastrar-se |
+| POST | `/auth/login` | público | Fazer login (OAuth2 form: `username`=e-mail) |
+| GET | `/users/me` | usuário | Perfil |
+| POST | `/parking-records` | usuário | Registrar ocorrência de vaga |
+| GET | `/parking-records/me` | usuário | Consultar histórico |
+| GET | `/cities` · `/cities/{id}/regions` | público | Consultar mapa (GeoJSON) |
+| GET | `/cities/{id}/availability` | público | Consultar disponibilidade (GeoJSON + classificação) |
+| GET | `/regions/locate?latitude=&longitude=` | público | Região onde o usuário está |
+| GET | `/regions/{id}/availability` | público | Disponibilidade de uma região |
+| GET/PATCH | `/users` · `/users/{id}` | admin | Gerenciar usuários |
+| POST/PATCH/DELETE | `/cities…` · `/cities/{id}/regions` · `/regions/{id}` | admin | Gerenciar cidades monitoradas |
+| GET | `/parking-records` | admin | Visualizar registros |
+| GET | `/cities/{id}/statistics` | admin | Visualizar estatísticas |
 
-1. Tenha um PostgreSQL com PostGIS. Via Docker:
-   ```bash
-   docker run --name vagas-db -e POSTGRES_PASSWORD=postgres \
-     -e POSTGRES_DB=vagas -p 5432:5432 -d postgis/postgis:16-3.4
-   ```
+`/availability` aceita `window_minutes`, `min_contributions`, `high_threshold` e `medium_threshold` para a **calibração** (Seção 4.12). Também aceita `as_of`, que reconstrói a classificação de um instante passado e serve para comparar com as observações presenciais.
 
-2. Ambiente e dependências:
-   ```bash
-   python -m venv .venv && source .venv/bin/activate
-   pip install -r requirements.txt
-   cp .env.example .env   # ajuste DATABASE_URL se necessário
-   ```
+### Regras da classificação
+- `ID = N_sim / (N_sim + N_não)` dentro da janela (padrão: 60 min).
+- Classes: alta (ID ≥ 0,70), média (0,40 ≤ ID < 0,70), baixa (ID < 0,40). Com menos de 5 contribuições, a região fica como `insufficient`.
+- Cada usuário conta **uma vez por região** na janela; vale a contribuição mais recente.
+- Pontos fora de qualquer região são guardados com `region_id = null`.
+- Data e hora vêm do servidor, não do aparelho.
 
-3. Aplique as migrações e suba a API:
-   ```bash
-   alembic upgrade head        # cria extensão PostGIS + tabelas
-   uvicorn app.main:app --reload
-   ```
+## Como rodar (Docker)
+Na raiz do repositório:
+```bash
+docker compose up -d --build
+# Regiões de Ouro Branco (5 do estudo de caso):
+docker compose exec backend python -m app.cli.seed_regions /data/regioes/ouro_branco_bairros_voronoi.geojson --city "Ouro Branco" --state MG
+# Administrador:
+docker compose exec backend python -m app.cli.create_admin --email admin@example.com
+```
+Swagger: http://localhost:8000/docs
 
-4. Acesse a documentação interativa: http://localhost:8000/docs
-
-## Migrações (Alembic)
-- Aplicar todas as migrações: `alembic upgrade head`
-- Ver o SQL sem aplicar (offline): `alembic upgrade head --sql`
-- Após mudar um modelo, gerar nova migração:
-  `alembic revision --autogenerate -m "descrição da mudança"`
-- Desfazer a última: `alembic downgrade -1`
+## Como rodar (sem Docker para a API)
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+copy .env.example .env          # ajuste DATABASE_URL
+alembic upgrade head
+uvicorn app.main:app --reload
+```
 
 ## Testes
 ```bash
-pytest            # roda todos os testes
-pytest -v         # detalhado
+pytest                          # unitários (não precisam de banco)
+# Integração (PostGIS do docker compose; o banco parkfinder_test é APAGADO e recriado):
+set TEST_DATABASE_URL=postgresql+asyncpg://parkfinder:parkfinder@localhost:5432/parkfinder_test
+pytest
 ```
-Os testes atuais (saúde da API e validação de schemas) não exigem banco.
-Testes que tocam o banco devem usar um banco de teste dedicado.
-
-## Endpoints
-- `GET  /health` — verificação de saúde
-- `POST /api/v1/measurements` — registra uma medição
-- `GET  /api/v1/measurements` — lista as mais recentes
-- `GET  /api/v1/measurements/nearby?lat=..&lon=..&radius_m=500` — vagas no raio
-
-## Controle de versão (Git)
-Primeira vez:
-```bash
-git init
-git add .
-git commit -m "Fase 0: base, migrações Alembic e testes"
-```
-O arquivo `.env` está no `.gitignore` e não deve ser versionado.
-
-## Próximos passos sugeridos
-- Fase 1: consolidar o crowdsensing (autenticação, confiabilidade do reporte)
-- Fase 2: camada espacial (zonas) e estrutura `zone_occupancy`
-- Fase 3: módulo de imagens de satélite (source = satellite)
-- Fase 4: integração e fusão das fontes
-- Fase 5: modelo preditivo de disponibilidade

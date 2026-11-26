@@ -1,26 +1,29 @@
-"""Ambiente de execução das migrações do Alembic."""
+"""Ambiente de execução das migrações do Alembic (driver assíncrono asyncpg)."""
+import asyncio
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config, pool
+from sqlalchemy import pool
+from sqlalchemy.engine import Connection
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from alembic import context
 
-# Importa configuração e modelos da aplicação.
 from app.core.config import settings
 from app.db.base import Base
-import app.models.measurement  # noqa: F401  (registra o modelo no metadata)
+import app.models  # noqa: F401  (registra todos os modelos no metadata)
 
 config = context.config
 
-# Usa a mesma URL de banco da aplicação (do .env), sem duplicar em alembic.ini.
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# A URL pode ser injetada por quem chama (ex.: testes) via config.attributes;
+# caso contrário, usa a mesma URL da aplicação (.env).
+DATABASE_URL = config.attributes.get("database_url") or settings.DATABASE_URL
 
-if config.config_file_name is not None:
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
 
-# Tabelas gerenciadas pelo próprio PostGIS — o Alembic deve ignorá-las
+# Tabelas gerenciadas pelo próprio PostGIS: o Alembic deve ignorá-las
 # para que um futuro --autogenerate não tente removê-las.
 POSTGIS_TABLES = {"spatial_ref_sys"}
 
@@ -32,9 +35,9 @@ def include_object(obj, name, type_, reflected, compare_to):
 
 
 def run_migrations_offline() -> None:
-    """Gera o SQL sem conectar ao banco (alembic ... --sql)."""
+    """Gera o SQL sem conectar ao banco (alembic upgrade head --sql)."""
     context.configure(
-        url=config.get_main_option("sqlalchemy.url"),
+        url=DATABASE_URL,
         target_metadata=target_metadata,
         literal_binds=True,
         include_object=include_object,
@@ -44,24 +47,22 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
-def run_migrations_online() -> None:
-    """Executa as migrações conectando ao banco."""
-    connectable = engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
-        poolclass=pool.NullPool,
+def do_run_migrations(connection: Connection) -> None:
+    context.configure(
+        connection=connection, target_metadata=target_metadata, include_object=include_object
     )
-    with connectable.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            include_object=include_object,
-        )
-        with context.begin_transaction():
-            context.run_migrations()
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+async def run_migrations_online() -> None:
+    engine = create_async_engine(DATABASE_URL, poolclass=pool.NullPool)
+    async with engine.connect() as connection:
+        await connection.run_sync(do_run_migrations)
+    await engine.dispose()
 
 
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    run_migrations_online()
+    asyncio.run(run_migrations_online())

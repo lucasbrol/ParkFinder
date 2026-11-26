@@ -1,15 +1,39 @@
 """Ponto de entrada da API. Rode com: uvicorn app.main:app --reload"""
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
-from app.api import measurements
+from app.api.routes import auth, cities, parking_records, regions, users
 from app.core.config import settings
+from app.services.errors import DomainError
 
-app = FastAPI(title=settings.PROJECT_NAME)
+app = FastAPI(
+    title=settings.PROJECT_NAME,
+    version="0.2.0",
+    description=(
+        "API do ParkFinder: auxílio ao estacionamento urbano baseado em crowdsensing "
+        "e dados geoespaciais (TCC — Sistemas de Informação, UFV-CRP)."
+    ),
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
-@app.get("/health", tags=["health"])
-def health() -> dict:
+@app.exception_handler(DomainError)
+async def domain_error_handler(_: Request, exc: DomainError) -> JSONResponse:
+    headers = {"WWW-Authenticate": "Bearer"} if exc.status_code == 401 else None
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=headers)
+
+
+@app.get("/health", tags=["saúde"])
+async def health() -> dict:
     return {"status": "ok"}
 
 
-app.include_router(measurements.router, prefix=settings.API_V1_PREFIX)
+for module in (auth, users, cities, regions, parking_records):
+    app.include_router(module.router, prefix=settings.API_V1_PREFIX)

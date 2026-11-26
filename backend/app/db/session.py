@@ -1,19 +1,15 @@
-"""Conexão com o banco: engine, fábrica de sessões e dependência get_db."""
-from collections.abc import Generator
+"""Conexão assíncrona com o banco: engine, fábrica de sessões e dependência get_session."""
+from collections.abc import AsyncIterator
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.core.config import settings
 
-engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True, future=True)
-SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False)
+engine = create_async_engine(settings.DATABASE_URL, pool_pre_ping=True)
+SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 
-def get_db() -> Generator[Session, None, None]:
+async def get_session() -> AsyncIterator[AsyncSession]:
     """Fornece uma sessão por requisição (injetada via Depends nas rotas)."""
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+    async with SessionLocal() as session:
+        yield session
