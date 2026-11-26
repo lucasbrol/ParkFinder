@@ -1,0 +1,420 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-25T21:12:36Z",
+    "timestamp_areas_base": "2026-11-25T15:05:58Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3889765931,
+  "lat": -20.5534540,
+  "lon": -43.6456201,
+  "tags": {
+    "name": "Olaria",
+    "place": "neighbourhood",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189823,
+  "lat": -20.5161673,
+  "lon": -43.6924006,
+  "tags": {
+    "name": "Bairro das Flores",
+    "place": "suburb",
+    "source": "Pref. Ouro Branco"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189847,
+  "lat": -20.5101573,
+  "lon": -43.7272949,
+  "tags": {
+    "name": "Inconfidentes",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189848,
+  "lat": -20.5106195,
+  "lon": -43.7101931,
+  "tags": {
+    "name": "Pioneiros",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189849,
+  "lat": -20.5168898,
+  "lon": -43.7022538,
+  "tags": {
+    "name": "Siderurgia",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189850,
+  "lat": -20.5209091,
+  "lon": -43.7121350,
+  "tags": {
+    "name": "Soledade",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189852,
+  "lat": -20.5571028,
+  "lon": -43.6711214,
+  "tags": {
+    "name": "João Gote",
+    "place": "neighbourhood",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189853,
+  "lat": -20.5479811,
+  "lon": -43.7072132,
+  "tags": {
+    "name": "Tiradentes",
+    "place": "neighbourhood",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189854,
+  "lat": -20.5304192,
+  "lon": -43.7224696,
+  "tags": {
+    "name": "Metalúrgicos",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189855,
+  "lat": -20.5400242,
+  "lon": -43.7103675,
+  "tags": {
+    "name": "Bandeirantes",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189856,
+  "lat": -20.5330114,
+  "lon": -43.7178562,
+  "tags": {
+    "name": "Primeiro de Maio",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189857,
+  "lat": -20.5384368,
+  "lon": -43.7035225,
+  "tags": {
+    "name": "São Francisco",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189858,
+  "lat": -20.5137769,
+  "lon": -43.6892439,
+  "tags": {
+    "name": "Alto Chalé",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189859,
+  "lat": -20.5200600,
+  "lon": -43.6831484,
+  "tags": {
+    "name": "Nova Serrana",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189860,
+  "lat": -20.5192662,
+  "lon": -43.6867855,
+  "tags": {
+    "name": "Luzia Augusta da Silva",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189861,
+  "lat": -20.5235667,
+  "lon": -43.6931370,
+  "tags": {
+    "name": "Centro",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731189862,
+  "lat": -20.5323282,
+  "lon": -43.6888347,
+  "tags": {
+    "name": "Belvedere",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731373333,
+  "lat": -20.5276270,
+  "lon": -43.6918548,
+  "tags": {
+    "name": "Amália Rodrigues",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731373334,
+  "lat": -20.5345798,
+  "lon": -43.6856750,
+  "tags": {
+    "name": "Bela Vista",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731390231,
+  "lat": -20.5133263,
+  "lon": -43.6915918,
+  "tags": {
+    "name": "Serra",
+    "place": "suburb",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4731390232,
+  "lat": -20.5145349,
+  "lon": -43.7090185,
+  "tags": {
+    "name": "Minas Talco",
+    "place": "neighbourhood",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4966782548,
+  "lat": -20.5431047,
+  "lon": -43.6674357,
+  "tags": {
+    "name": "Campo Grande",
+    "place": "neighbourhood",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 8712673549,
+  "lat": -20.5408161,
+  "lon": -43.6824425,
+  "tags": {
+    "name": "Jardim Belo Horizonte",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 8712673550,
+  "lat": -20.5312975,
+  "lon": -43.6840422,
+  "tags": {
+    "name": "Vale do Engenho",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10560533893,
+  "lat": -20.5463167,
+  "lon": -43.6888191,
+  "tags": {
+    "name": "Jardim Monte Belo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10560533894,
+  "lat": -20.5227462,
+  "lon": -43.6762878,
+  "tags": {
+    "name": "Serra Verde",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10560533896,
+  "lat": -20.5163957,
+  "lon": -43.6904498,
+  "tags": {
+    "name": "Dom Orione",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10560533897,
+  "lat": -20.5169785,
+  "lon": -43.6948272,
+  "tags": {
+    "name": "Campo Novo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10560533899,
+  "lat": -20.5412834,
+  "lon": -43.6884114,
+  "tags": {
+    "name": "Jardim Belo Vale",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 10563660976,
+  "lat": -20.5265027,
+  "lon": -43.6854913,
+  "tags": {
+    "name": "Cidade Jardim",
+    "place": "suburb"
+  }
+},
+{
+  "type": "relation",
+  "id": 7066630,
+  "bounds": {
+    "minlat": -20.5176220,
+    "minlon": -43.6930796,
+    "maxlat": -20.5138269,
+    "maxlon": -43.6908091
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "Bairro das Flores",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 7067369,
+  "bounds": {
+    "minlat": -20.5244936,
+    "minlon": -43.6862621,
+    "maxlat": -20.5145076,
+    "maxlon": -43.6811380
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "Nova Serrana",
+    "source": "Pref. Ouro Branco",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 7067423,
+  "bounds": {
+    "minlat": -20.5180488,
+    "minlon": -43.7117219,
+    "maxlat": -20.5122046,
+    "maxlon": -43.7079834
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "Minas Talco",
+    "source": "Pref. Ouro Branco",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 7067424,
+  "bounds": {
+    "minlat": -20.5231096,
+    "minlon": -43.6946376,
+    "maxlat": -20.5213622,
+    "maxlon": -43.6928697
+  },
+  "tags": {
+    "admin_level": "10",
+    "boundary": "administrative",
+    "name": "São Geraldo",
+    "source": "Pref. Ouro Branco",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 314883,
+  "tags": {
+    "IBGE:GEOCODIGO": "3145901",
+    "admin_level": "8",
+    "boundary": "administrative",
+    "name": "Ouro Branco",
+    "place": "municipality",
+    "population": "38724",
+    "population:date": "2023-08-31",
+    "source": "IBGE",
+    "source:population": "IBGE, DOU de 31/08/2023",
+    "type": "boundary",
+    "wikidata": "Q22062326",
+    "wikipedia": "pt:Ouro Branco (Minas Gerais)"
+  }
+}
+
+  ]
+}
