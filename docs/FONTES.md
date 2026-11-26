@@ -97,6 +97,14 @@ FastAPI, PostgreSQL/PostGIS, Docker, JWT e bcrypt já estão referenciados no TC
 - BUTLER, H. *et al.* **RFC 7946**: the GeoJSON format. [S. l.]: IETF, 2016. Disponível em: https://www.rfc-editor.org/rfc/rfc7946. Acesso em: 25 nov. 2026. (Formato das regiões e da disponibilidade devolvidos pela API.)
 - HARDT, D. **RFC 6749**: the OAuth 2.0 authorization framework. [S. l.]: IETF, 2012. Disponível em: https://www.rfc-editor.org/rfc/rfc6749. Acesso em: 25 nov. 2026. (Fluxo de login por senha usado no `/auth/login`.)
 
+### 2.3 Aplicativo mobile (adotado em 26/11/2026)
+
+- EXPO. **Expo SDK 58**: documentação. Disponível em: https://docs.expo.dev/versions/v58.0.0/. Acesso em: 26 nov. 2026. (Plataforma do app em React Native, com Expo Router, expo-location, expo-secure-store e expo-notifications.)
+- META OPEN SOURCE. **React Native**. Versão 0.88. Disponível em: https://reactnative.dev. Acesso em: 26 nov. 2026.
+- REACT NATIVE MAPS CONTRIBUTORS. **react-native-maps**. Versão 1.29. Disponível em: https://github.com/react-native-maps/react-native-maps. Acesso em: 26 nov. 2026. (Mapa nativo com polígonos das regiões, marcadores de estacionamento e camada de tiles do OSM.)
+- OPENSTREETMAP FOUNDATION. **Tile Usage Policy**. Disponível em: https://operations.osmfoundation.org/policies/tiles/. Acesso em: 26 nov. 2026. (Os tiles padrão do OSM servem para o protótipo e exigem atribuição visível ("© OpenStreetMap", exibida no mapa). Uso em escala exige outro provedor de tiles.)
+- SOFTWARE MANSION. **react-native-svg**. Versão 15.16. Disponível em: https://github.com/software-mansion/react-native-svg. Acesso em: 26 nov. 2026. (Medidor circular da chance de estacionar.)
+
 ---
 
 ## 3. Referências metodológicas
@@ -152,3 +160,6 @@ Registro para a monografia do TCC II: o que mudou em relação ao documento do T
 | 26/11/2026 | **Incentivos**: pontos (10 por feedback de viagem, 5 por contribuição espontânea, no máximo uma pontuação por região a cada hora), conquistas, sequência de dias e "motoristas ajudados". | O sistema depende da participação (Seção 3.2). O limite por região e hora impede ganhar pontos repetindo envios. |
 | 26/11/2026 | O **app é só para motoristas**. A administração (regiões e estacionamentos) é feita pela API/Swagger e, se necessário, por um painel web no futuro. | Editar polígonos e cadastros no celular é pouco prático. |
 | 26/11/2026 | **Notificações locais** (agendadas no aparelho) para lembrar o feedback. Prioridade baixa. | Não exigem servidor de push e funcionam no Expo Go. |
+| 26/11/2026 | App em **React Native com Expo (SDK 58)**, testado pelo **Expo Go**. No celular, o **react-native-maps** substitui o Leaflet do TCC I, mantendo a base cartográfica do **OpenStreetMap** (camada `UrlTile`, com atribuição). | O Leaflet é uma biblioteca para navegador. O react-native-maps é o mapa nativo disponível no Expo Go e mantém React e OSM, coerentes com o TCC I. |
+| 26/11/2026 | Detecção de chegada **com o app aberto** (GPS em primeiro plano, raio de 150 m), além do botão "Cheguei". O lembrete de feedback é uma notificação local 20 min após o início da viagem. | O Expo Go não permite localização em segundo plano. Uma *development build* com geofencing fica como evolução. |
+| 26/11/2026 | O app descobre o endereço da API pelo IP do computador que serve o Expo (porta 8000), ou por `EXPO_PUBLIC_API_URL`. | Permite testar no celular na mesma rede Wi-Fi sem configuração. |
