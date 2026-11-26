@@ -1,0 +1,48 @@
+# Implantação do ParkFinder (Figura 4 do TCC I, sem o contêiner de front-end:
+# o cliente agora é um aplicativo mobile que acessa a API diretamente).
+#
+#   docker compose up -d --build
+#   API:     http://localhost:8000      Swagger: http://localhost:8000/docs
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: parkfinder
+      POSTGRES_PASSWORD: parkfinder
+      POSTGRES_DB: parkfinder
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      # Cria o banco parkfinder_test (testes de integração) na primeira inicialização.
+      - ./backend/docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      # -h 127.0.0.1: só aprova o servidor definitivo. O temporário da inicialização
+      # não escuta em TCP, e sem isso a API conectaria cedo demais.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U parkfinder -d parkfinder"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [parkfinder-net]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://parkfinder:parkfinder@db:5432/parkfinder
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-dev-somente-troque-esta-chave-em-producao}
+    ports:
+      - "8000:8000"
+    volumes:
+      # Dados geográficos (GeoJSON das regiões) para o comando de carga.
+      - ./data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [parkfinder-net]
+
+volumes:
+  pg_data:
+
+networks:
+  parkfinder-net:
