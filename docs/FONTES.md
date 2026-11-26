@@ -58,10 +58,20 @@ A busca por limites oficiais de bairros encontrou apenas o Plano Diretor e a lei
 - GEOAPLICADA. **Limites de bairros do Brasil**. Disponível em: https://www.geoaplicada.com/dados/limites-de-bairros-do-brasil/. Acesso em: 25 nov. 2026. (Explica a origem da malha de bairros do IBGE.)
 - Dissertação/tese da UFMG sobre segregação socioespacial em cidades siderúrgicas (Ouro Branco). Disponível em: https://repositorio.ufmg.br/server/api/core/bitstreams/aeef2144-ce3f-476b-a45c-1c7bd6a318b6/content. Acesso em: 25 nov. 2026. (Pode ajudar a caracterizar os bairros no estudo de caso. **Não lida.** Completar autor, título e ano.)
 
+### 1.5 Estacionamentos no OpenStreetMap
+
+**Como foi acessado:** consulta à Overpass API em 26/11/2026, base OSM de `2026-11-26T00:21:13Z`, com as tags `amenity=parking`, `amenity=parking_space` e `parking:*` em vias.
+- Consulta: [`scripts/regioes/consulta_estacionamentos.overpassql`](../scripts/regioes/consulta_estacionamentos.overpassql)
+- Resposta bruta: [`data/raw/osm_ouro_branco_estacionamentos_2026-11-26.json`](../data/raw/osm_ouro_branco_estacionamentos_2026-11-26.json)
+
+**Resultado:** apenas **9 áreas de estacionamento** mapeadas em Ouro Branco. Nenhuma tem nome. Só uma tem informação de cobrança (`fee=yes`, `access=customers`). Não há estacionamento em via (`parking:*`) mapeado.
+**Como foi usado:** os 9 pontos são importados como base inicial. Os demais dados (nome, se é pago, preço, horário) serão completados por **levantamento de campo** do autor, registrado com a origem `levantamento`.
+
 ---
 
 ## 2. Ferramentas e serviços
 
+- OPENSTREETMAP FOUNDATION. **Nominatim Usage Policy**. Disponível em: https://operations.osmfoundation.org/policies/nominatim/. Acesso em: 26 nov. 2026. (Regras do serviço de geocodificação: no máximo 1 requisição por segundo, identificação da aplicação e **proibição de autocompletar enquanto o usuário digita**. Por isso a busca do destino é feita ao confirmar e passa por um proxy com cache no back-end.)
 - OVERPASS API. **Overpass API**. Disponível em: https://overpass-api.de. Acesso em: 25 nov. 2026. (Extração dos dados do OSM.)
 - GILLIES, S. *et al.* **Shapely**: manipulation and analysis of geometric objects. Versão 2.x. 2025. Disponível em: https://github.com/shapely/shapely. Acesso em: 25 nov. 2026. (Cálculo do diagrama de Voronoi e dos recortes.)
 - PYSHP. **pyshp**: Python Shapefile Library. Disponível em: https://github.com/GeospatialPython/pyshp. Acesso em: 25 nov. 2026. (Leitura do shapefile do IBGE.)
@@ -101,6 +111,18 @@ FastAPI, PostgreSQL/PostGIS, Docker, JWT e bcrypt já estão referenciados no TC
 - Resultado: [`data/regioes/ouro_branco_bairros_voronoi.geojson`](../data/regioes/ouro_branco_bairros_voronoi.geojson)
 - **Limitação a declarar no TCC:** os polígonos são aproximações e podem não coincidir com os limites percebidos pelos moradores. Eles podem ser refinados manualmente, com conhecimento local ou desenho em ferramenta como o geojson.io, sem alterar o sistema.
 
+### 3.2 Incentivo à participação em crowdsensing
+
+- JAIMES, L. G.; VERGARA-LAURENS, I. J.; RAIJ, A. A survey of incentive techniques for mobile crowd sensing. **IEEE Internet of Things Journal**, v. 2, n. 5, p. 370-380, 2015. DOI: 10.1109/JIOT.2015.2409151.
+
+**Uso:** fundamenta os incentivos não monetários adotados: retorno do impacto da contribuição ("motoristas ajudados"), pontos e conquistas. Ranking com apelido fica para uma etapa posterior.
+
+### 3.3 Avaliação de previsões probabilísticas
+
+- BRIER, G. W. Verification of forecasts expressed in terms of probability. **Monthly Weather Review**, v. 78, n. 1, p. 1-3, 1950.
+
+**Uso:** cada viagem guarda a chance que o app mostrou e o resultado informado pelo motorista. O escore de Brier (erro quadrático médio entre a chance mostrada e o resultado 0/1) e a taxa de sucesso por classe medem a qualidade das previsões. Isso complementa a validação por amostragem da Seção 4.12.
+
 ---
 
 ## 4. Decisões de projeto (mudanças e detalhamentos em relação ao TCC I)
@@ -121,3 +143,12 @@ Registro para a monografia do TCC II: o que mudou em relação ao documento do T
 | 25/11/2026 | Back-end **assíncrono** (SQLAlchemy async + asyncpg). | Coerente com a motivação do FastAPI apresentada na Seção 2.7. |
 | 25/11/2026 | Senha armazenada em `password_hash` (bcrypt), e não em `password` como no ER. Exclusão de usuário anonimiza os registros (`user_id` → nulo). | Segurança (Seção 4.10) e LGPD. |
 | 25/11/2026 | Entidade `Prediction` criada mas **não usada**; `Statistics` mantém o total e a última atualização por cidade. | Arquitetura preparada para ML (trabalhos futuros), conforme o TCC I. |
+| 26/11/2026 | **Fluxo orientado ao destino**: o motorista informa para onde vai, vê a chance de estacionar na região do destino e, ao chegar, responde se conseguiu. A resposta vira uma contribuição (`origin = trip`). | Pedido do autor. Torna a informação útil antes do deslocamento e associa cada feedback a uma viagem real. A contribuição espontânea ("vagas aqui agora?") continua existindo (`origin = spontaneous`). |
+| 26/11/2026 | Nova entidade **Trip** (viagem), que guarda o destino, a região, a **chance mostrada** (nível, índice e base de contribuições), a chegada e o feedback. | Permite avaliar as previsões com o resultado real (Brier, Seção 3.3), a partir de dados de uso e sem depender só de observação presencial. |
+| 26/11/2026 | Data do feedback = **momento da chegada** (ou o momento da resposta, se a chegada não foi registrada). Feedback aceito por até **3 horas** após o início da viagem. A localização é o GPS da resposta se estiver a até 500 m do destino; caso contrário, o próprio destino. | O feedback descreve a situação no destino quando o motorista chegou, não quando respondeu (por exemplo, a partir de uma notificação). |
+| 26/11/2026 | Nova entidade **ParkingLot** (estacionamentos públicos e pagos), carregada do OSM e completada por levantamento de campo. | Pedido do autor. O OSM tem só 9 áreas, sem nome nem preço (Seção 1.5). |
+| 26/11/2026 | Com menos de 5 contribuições, o app mostra **"poucos dados agora"**, sem porcentagem enganosa. Uma estimativa pelo histórico (mesmo dia e horário) fica como extensão futura. | Fidelidade ao modelo da Seção 4.6. |
+| 26/11/2026 | Busca de destino por **proxy no back-end** para o Nominatim, com cache, limite de 1 req/s e busca só ao confirmar. | Cumpre a política de uso do Nominatim e não expõe o IP do usuário ao serviço externo (LGPD). |
+| 26/11/2026 | **Incentivos**: pontos (10 por feedback de viagem, 5 por contribuição espontânea, no máximo uma pontuação por região a cada hora), conquistas, sequência de dias e "motoristas ajudados". | O sistema depende da participação (Seção 3.2). O limite por região e hora impede ganhar pontos repetindo envios. |
+| 26/11/2026 | O **app é só para motoristas**. A administração (regiões e estacionamentos) é feita pela API/Swagger e, se necessário, por um painel web no futuro. | Editar polígonos e cadastros no celular é pouco prático. |
+| 26/11/2026 | **Notificações locais** (agendadas no aparelho) para lembrar o feedback. Prioridade baixa. | Não exigem servidor de push e funcionam no Expo Go. |
