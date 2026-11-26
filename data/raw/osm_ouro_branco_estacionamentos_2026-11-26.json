@@ -1,0 +1,117 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-26T00:21:13Z",
+    "timestamp_areas_base": "2026-11-25T18:16:55Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3647531261,
+  "lat": -20.5246890,
+  "lon": -43.6902131,
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 360091953,
+  "center": {
+    "lat": -20.5213318,
+    "lon": -43.6918062
+  },
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 414850659,
+  "center": {
+    "lat": -20.5211856,
+    "lon": -43.7446176
+  },
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 414850660,
+  "center": {
+    "lat": -20.5210732,
+    "lon": -43.7446232
+  },
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 487199288,
+  "center": {
+    "lat": -20.5239630,
+    "lon": -43.7074643
+  },
+  "tags": {
+    "access": "customers",
+    "addr:street": "Rua Ivanilde M. Bueno",
+    "amenity": "parking",
+    "fee": "yes",
+    "parking": "surface"
+  }
+},
+{
+  "type": "way",
+  "id": 555861466,
+  "center": {
+    "lat": -20.5255747,
+    "lon": -43.7037460
+  },
+  "tags": {
+    "amenity": "parking",
+    "parking": "surface",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 686538039,
+  "center": {
+    "lat": -20.5160487,
+    "lon": -43.7020270
+  },
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692922,
+  "center": {
+    "lat": -20.5251326,
+    "lon": -43.7116327
+  },
+  "tags": {
+    "amenity": "parking"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692924,
+  "center": {
+    "lat": -20.5239292,
+    "lon": -43.7126229
+  },
+  "tags": {
+    "amenity": "parking"
+  }
+}
+
+  ]
+}
