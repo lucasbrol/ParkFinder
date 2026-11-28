@@ -99,8 +99,9 @@ async def city_availability(
     session: SessionDep,
     params: ClassificationParamsDep,
     as_of: datetime | None = Query(None, description="Avalia a janela que termina neste instante"),
+    geometry: bool = Query(True, description="false = só os níveis, sem os polígonos (resposta muito menor)"),
 ):
-    return await availability_service.city_availability(session, city_id, params, as_of)
+    return await availability_service.city_availability(session, city_id, params, as_of, with_geometry=geometry)
 
 
 @router.get("/{city_id}/statistics", response_model=CityStatistics)

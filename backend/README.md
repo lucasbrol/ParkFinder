@@ -72,8 +72,8 @@ A busca de destino passa pelo back-end, que respeita a [política do Nominatim](
 Na raiz do repositório:
 ```bash
 docker compose up -d --build
-# Regiões de Ouro Branco (5 do estudo de caso):
-docker compose exec backend python -m app.cli.seed_regions /data/regioes/ouro_branco_bairros_voronoi.geojson --city "Ouro Branco" --state MG
+# Zonas de Ouro Branco (cidade inteira: 30 de bairro + 24 polos de atração):
+docker compose exec backend python -m app.cli.seed_regions /data/regioes/ouro_branco_zonas.geojson --city "Ouro Branco" --state MG --replace --prune
 # Estacionamentos do OpenStreetMap (9 em Ouro Branco):
 docker compose exec backend python -m app.cli.seed_parking_lots /data/raw/osm_ouro_branco_estacionamentos_2026-11-26.json --city "Ouro Branco" --state MG
 # Administrador:

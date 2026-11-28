@@ -202,3 +202,14 @@ async def test_excluir_cidade_remove_regioes(client, admin, city):
     r = await client.delete(f"{API}/cities/{city['id']}", headers=admin)
     assert r.status_code == 204
     assert (await client.get(f"{API}/cities/{city['id']}/regions")).status_code == 404
+
+
+async def test_disponibilidade_sem_geometria(client, city):
+    """O app baixa os polígonos uma vez e depois atualiza só os níveis (resposta leve)."""
+    com = (await client.get(f"{API}/cities/{city['id']}/availability")).json()
+    sem = (await client.get(f"{API}/cities/{city['id']}/availability", params={"geometry": "false"})).json()
+    assert all(f["geometry"] is not None for f in com["features"])
+    assert all(f["geometry"] is None for f in sem["features"])
+    assert [f["properties"]["region_name"] for f in sem["features"]] == [
+        f["properties"]["region_name"] for f in com["features"]
+    ]

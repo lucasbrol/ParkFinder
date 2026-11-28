@@ -23,6 +23,7 @@ async def city_availability(
     params: ClassificationParams,
     as_of: datetime | None = None,
     region_id: int | None = None,
+    with_geometry: bool = True,
 ) -> AvailabilityCollection:
     """Classifica cada região da cidade na janela (as_of - janela, as_of].
 
@@ -37,7 +38,9 @@ async def city_availability(
         until = until.replace(tzinfo=timezone.utc)
     since = until - timedelta(minutes=params.window_minutes)
 
-    regions = await RegionRepository(session).list_with_geojson(city_id=city_id, region_id=region_id)
+    regions = await RegionRepository(session).list_with_geojson(
+        city_id=city_id, region_id=region_id, with_geometry=with_geometry
+    )
     votes = await ParkingRecordRepository(session).count_votes(
         since=since, until=until, city_id=city_id, region_id=region_id
     )

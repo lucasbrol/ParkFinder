@@ -63,6 +63,16 @@ async def seed(args: argparse.Namespace) -> None:
 
         regions = RegionRepository(session)
         existing = {r.name: r for r, _ in await regions.list_with_geojson(city_id=city.id)}
+        if args.prune:
+            # Remove as regiões que não estão no arquivo. Contribuições e viagens
+            # ligadas a elas ficam sem região (FK com ON DELETE SET NULL).
+            names_in_file = {_region_name(f["properties"]) for f in features}
+            for name, region in list(existing.items()):
+                if name not in names_in_file:
+                    await regions.delete(region)
+                    del existing[name]
+                    print(f"  - {name} (removida)")
+            await session.flush()
         for feature in features:
             name = _region_name(feature["properties"])
             if name in existing:
@@ -90,6 +100,7 @@ def main() -> None:
     parser.add_argument("--longitude", type=float)
     parser.add_argument("--all", action="store_true", help="carrega todas as features, não só o estudo de caso")
     parser.add_argument("--replace", action="store_true", help="substitui regiões já existentes com o mesmo nome")
+    parser.add_argument("--prune", action="store_true", help="remove regiões da cidade que não estão no arquivo")
     asyncio.run(seed(parser.parse_args()))
 
 

@@ -21,14 +21,25 @@ class RegionRepository:
         return await self.session.get(Region, region_id)
 
     async def list_with_geojson(
-        self, *, city_id: int | None = None, region_id: int | None = None
-    ) -> list[tuple[Region, dict[str, Any]]]:
-        stmt = select(Region, func.ST_AsGeoJSON(Region.geometry, 6).label("geojson")).order_by(Region.name)
+        self, *, city_id: int | None = None, region_id: int | None = None, with_geometry: bool = True
+    ) -> list[tuple[Region, dict[str, Any] | None]]:
+        """Regiões com a geometria em GeoJSON (5 casas decimais, ~1 m), ou sem ela.
+
+        Sem geometria a resposta fica dezenas de vezes menor: o app baixa os
+        polígonos uma vez e depois só atualiza os níveis de disponibilidade.
+        """
+        if with_geometry:
+            stmt = select(Region, func.ST_AsGeoJSON(Region.geometry, 5).label("geojson"))
+        else:
+            stmt = select(Region)
+        stmt = stmt.order_by(Region.name)
         if city_id is not None:
             stmt = stmt.where(Region.city_id == city_id)
         if region_id is not None:
             stmt = stmt.where(Region.id == region_id)
         rows = (await self.session.execute(stmt)).all()
+        if not with_geometry:
+            return [(row[0], None) for row in rows]
         return [(region, json.loads(geojson)) for region, geojson in rows]
 
     async def create(
