@@ -1,0 +1,2951 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-27T18:12:03Z",
+    "timestamp_areas_base": "2026-11-27T15:55:03Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3647465202,
+  "lat": -20.5139928,
+  "lon": -43.6867006,
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 3647465204,
+  "lat": -20.5141739,
+  "lon": -43.6871748,
+  "tags": {
+    "amenity": "clinic",
+    "name": "Unidade Básica de Saúde Geraldo de Oliveira Silva",
+    "operator": "Secretaria Municipal de Saúde",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 3647465220,
+  "lat": -20.5155672,
+  "lon": -43.6902816,
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 3647593734,
+  "lat": -20.5239822,
+  "lon": -43.7117558,
+  "tags": {
+    "amenity": "hospital",
+    "check_date": "2025-04-08",
+    "name": "Hospital Fundação Ouro Branco"
+  }
+},
+{
+  "type": "node",
+  "id": 4304406800,
+  "lat": -20.5325580,
+  "lon": -43.7150353,
+  "tags": {
+    "name": "Estudio Umbrella",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 4545360442,
+  "lat": -20.4918213,
+  "lon": -43.6007857,
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "denomination": "catholic",
+    "name": "Igreja de Santo Antônio",
+    "religion": "christian",
+    "source": "IBGE"
+  }
+},
+{
+  "type": "node",
+  "id": 4638499901,
+  "lat": -20.5157592,
+  "lon": -43.6646150,
+  "tags": {
+    "email": "pedomorro@viareal.com.br",
+    "name": "Hotel Fazenda Pé do Morro",
+    "note": "km 129",
+    "phone": "+55 31 3741 8181; +55 31 98711 8799",
+    "tourism": "hotel",
+    "website": "https://www.hotelfazendapedomorro.com/"
+  }
+},
+{
+  "type": "node",
+  "id": 4654395238,
+  "lat": -20.5142389,
+  "lon": -43.6840617,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Independent",
+    "name": "Posto Ouro Branco",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4654395240,
+  "lat": -20.5145604,
+  "lon": -43.6838874,
+  "tags": {
+    "name": "Pousada FEF",
+    "source": "survey",
+    "tourism": "guest_house"
+  }
+},
+{
+  "type": "node",
+  "id": 4654454060,
+  "lat": -20.5177683,
+  "lon": -43.6975226,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Ale"
+  }
+},
+{
+  "type": "node",
+  "id": 4654454064,
+  "lat": -20.5131718,
+  "lon": -43.6941482,
+  "tags": {
+    "amenity": "social_facility",
+    "name": "Lar Comunitário Francisco Ozanan",
+    "social_facility": "assisted_living",
+    "social_facility:for": "senior",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4654581974,
+  "lat": -20.5249162,
+  "lon": -43.7067070,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "BR"
+  }
+},
+{
+  "type": "node",
+  "id": 4654581975,
+  "lat": -20.5246876,
+  "lon": -43.7057649,
+  "tags": {
+    "name": "Epa Plus",
+    "shop": "supermarket",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4654581982,
+  "lat": -20.5240521,
+  "lon": -43.7036788,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Restaurante Malibu Grill",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4654581983,
+  "lat": -20.5238323,
+  "lon": -43.7022720,
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Ipiranga",
+    "compressed_air": "yes",
+    "source": "survey"
+  }
+},
+{
+  "type": "node",
+  "id": 4739219906,
+  "lat": -20.4902745,
+  "lon": -43.6059847,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "regional",
+    "name": "Parada Itatiaia"
+  }
+},
+{
+  "type": "node",
+  "id": 4797085109,
+  "lat": -20.5243812,
+  "lon": -43.7047264,
+  "tags": {
+    "check_date": "2025-04-08",
+    "name": "Hotel Mirante Flat",
+    "source": "OSM Note 482413",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5362535676,
+  "lat": -20.5267694,
+  "lon": -43.6934142,
+  "tags": {
+    "amenity": "pharmacy",
+    "name": "Laboratório Vila Rica",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362535677,
+  "lat": -20.5265484,
+  "lon": -43.6940056,
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "chapel",
+    "check_date": "2025-11-11",
+    "name": "Capela Nossa Senhora Mãe dos Homens",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5362544243,
+  "lat": -20.5248478,
+  "lon": -43.6929676,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Banco do Brasil",
+    "brand:wikidata": "Q610817",
+    "check_date": "2025-11-11",
+    "name": "Banco do Brasil",
+    "source": "OSM Note",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 5362547031,
+  "lat": -20.5269452,
+  "lon": -43.6956136,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Universal",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362547044,
+  "lat": -20.5246795,
+  "lon": -43.6903819,
+  "tags": {
+    "amenity": "post_office",
+    "name": "Correios",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549001,
+  "lat": -20.5182890,
+  "lon": -43.6866108,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "pentecostal",
+    "name": "Igreja Pentecostal Kadosh",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549002,
+  "lat": -20.5182048,
+  "lon": -43.6864606,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "pentecostal",
+    "name": "Igreja Pentecostal Apostólica Fogo no Altar",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549003,
+  "lat": -20.5181935,
+  "lon": -43.6863157,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Assembléia de Deus OB",
+    "religion": "christian",
+    "source": "OSM Note",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549004,
+  "lat": -20.5174763,
+  "lon": -43.6868186,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Assembléia de Deus Madureira",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549005,
+  "lat": -20.5161474,
+  "lon": -43.6853394,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Ministério Apostólico Até Tocar o Céu",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5362549006,
+  "lat": -20.5161725,
+  "lon": -43.6857981,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Ministério Casa de Oração Vinde a Mim",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362566632,
+  "lat": -20.5229914,
+  "lon": -43.6862755,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Assembléia de Deus Palavra Imutavel",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362566634,
+  "lat": -20.5212519,
+  "lon": -43.6855567,
+  "tags": {
+    "leisure": "sports_centre",
+    "name": "Serra Verde Esporte Clube",
+    "source": "OSM Note",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "node",
+  "id": 5362566635,
+  "lat": -20.5214026,
+  "lon": -43.6864311,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "baptist",
+    "name": "Primeira Igreja Batista Nacional",
+    "religion": "christian",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362566649,
+  "lat": -20.5191920,
+  "lon": -43.6856130,
+  "tags": {
+    "name": "Sindicato dos Trabalhadores",
+    "office": "employment_agency",
+    "source": "OSM Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5362567089,
+  "lat": -20.5213662,
+  "lon": -43.6843228,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Assembléia de Deus",
+    "official_name": "Assembléia de Deus Ministério das Missões Plenitude da Vida",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5363629128,
+  "lat": -20.5205134,
+  "lon": -43.6919484,
+  "tags": {
+    "historic": "monument",
+    "name": "Praça das Rotas",
+    "tourism": "attraction"
+  }
+},
+{
+  "type": "node",
+  "id": 5363629129,
+  "lat": -20.5206515,
+  "lon": -43.6919403,
+  "tags": {
+    "name": "Associação dos Artesões",
+    "office": "association",
+    "source": "OSm Note"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213421,
+  "lat": -20.5231846,
+  "lon": -43.6935830,
+  "tags": {
+    "amenity": "post_office"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213422,
+  "lat": -20.5219373,
+  "lon": -43.6942977,
+  "tags": {
+    "amenity": "college",
+    "name": "Colégio COOPPED"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213439,
+  "lat": -20.5372934,
+  "lon": -43.7039258,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213440,
+  "lat": -20.5381321,
+  "lon": -43.7020353,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Deus é Amor",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213441,
+  "lat": -20.5390066,
+  "lon": -43.7028640,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213442,
+  "lat": -20.5341334,
+  "lon": -43.7096178,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213443,
+  "lat": -20.5328066,
+  "lon": -43.7155662,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213444,
+  "lat": -20.5348538,
+  "lon": -43.7154647,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213471,
+  "lat": -20.5309738,
+  "lon": -43.7157352,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213472,
+  "lat": -20.5311571,
+  "lon": -43.7159766,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213473,
+  "lat": -20.5309763,
+  "lon": -43.7165614,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Paróquia São José Operário",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213474,
+  "lat": -20.5299765,
+  "lon": -43.7179937,
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal de Educação Infantil Dom Luciano"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213475,
+  "lat": -20.5218944,
+  "lon": -43.7053408,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "methodist",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213476,
+  "lat": -20.5225043,
+  "lon": -43.6993655,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213477,
+  "lat": -20.5236811,
+  "lon": -43.7011769,
+  "tags": {
+    "check_date": "2025-04-08",
+    "name": "Serra Palace Hotel",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213482,
+  "lat": -20.5237460,
+  "lon": -43.6999508,
+  "tags": {
+    "amenity": "school",
+    "check_date": "2025-04-08",
+    "name": "Escola Municiapal Pio XII"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213483,
+  "lat": -20.5238515,
+  "lon": -43.6995431,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213484,
+  "lat": -20.5235741,
+  "lon": -43.6993255,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213485,
+  "lat": -20.5234158,
+  "lon": -43.6998083,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213486,
+  "lat": -20.5180339,
+  "lon": -43.6982008,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213487,
+  "lat": -20.5160382,
+  "lon": -43.6898955,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213488,
+  "lat": -20.5183508,
+  "lon": -43.6865773,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213490,
+  "lat": -20.5142245,
+  "lon": -43.6870700,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213491,
+  "lat": -20.5240916,
+  "lon": -43.6868888,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Mundial do Povo de Deus",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213492,
+  "lat": -20.5237499,
+  "lon": -43.6886537,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "presbyterian",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213493,
+  "lat": -20.5250009,
+  "lon": -43.6886859,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213494,
+  "lat": -20.5233681,
+  "lon": -43.6909979,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja Nazareno",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213495,
+  "lat": -20.5248853,
+  "lon": -43.6916738,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja Internacional da Graça de Deus",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213496,
+  "lat": -20.5325230,
+  "lon": -43.6896421,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Capela do Santíssimo",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213497,
+  "lat": -20.5328037,
+  "lon": -43.6887055,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Evangelica Assembleia de Deus Belvedere",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213498,
+  "lat": -20.5293323,
+  "lon": -43.6902397,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja Missão Apostólica",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213499,
+  "lat": -20.5284531,
+  "lon": -43.6905938,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213501,
+  "lat": -20.5264439,
+  "lon": -43.6916968,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213510,
+  "lat": -20.5152218,
+  "lon": -43.7022575,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213511,
+  "lat": -20.5153976,
+  "lon": -43.7024399,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja Divino Espírito Santo",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213512,
+  "lat": -20.5157995,
+  "lon": -43.7027350,
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213513,
+  "lat": -20.5166687,
+  "lon": -43.7031588,
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213514,
+  "lat": -20.5170502,
+  "lon": -43.7032054,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213515,
+  "lat": -20.5143676,
+  "lon": -43.7018981,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213626,
+  "lat": -20.5147212,
+  "lon": -43.7030786,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5390213842,
+  "lat": -20.5173640,
+  "lon": -43.7061462,
+  "tags": {
+    "amenity": "place_of_worship",
+    "name": "Igreja crista maranata",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5390250830,
+  "lat": -20.5277243,
+  "lon": -43.6879020,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251715,
+  "lat": -20.5097801,
+  "lon": -43.7110409,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251716,
+  "lat": -20.5103328,
+  "lon": -43.7115988,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251717,
+  "lat": -20.5104333,
+  "lon": -43.7118670,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251718,
+  "lat": -20.5117223,
+  "lon": -43.7162426,
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251719,
+  "lat": -20.5116269,
+  "lon": -43.7167844,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5390251720,
+  "lat": -20.5119635,
+  "lon": -43.7175891,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "catholic",
+    "name": "Igreja Sagrada Família",
+    "name:en": "Sagrada Família Church",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5394504335,
+  "lat": -20.5119695,
+  "lon": -43.7220452,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 5394504336,
+  "lat": -20.5120452,
+  "lon": -43.7223409,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5394504378,
+  "lat": -20.5227769,
+  "lon": -43.6930856,
+  "tags": {
+    "amenity": "school",
+    "name": "CESEC"
+  }
+},
+{
+  "type": "node",
+  "id": 5989918144,
+  "lat": -20.5375383,
+  "lon": -43.7043790,
+  "tags": {
+    "amenity": "clinic",
+    "healthcare": "clinic"
+  }
+},
+{
+  "type": "node",
+  "id": 5989918145,
+  "lat": -20.5371615,
+  "lon": -43.7047035,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 5989918153,
+  "lat": -20.5335873,
+  "lon": -43.7174387,
+  "tags": {
+    "leisure": "playground"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107615,
+  "lat": -20.5252057,
+  "lon": -43.6890999,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Fé de Deus",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107616,
+  "lat": -20.5255398,
+  "lon": -43.6909506,
+  "tags": {
+    "name": "Floricultura Clorofila",
+    "shop": "garden_centre"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107617,
+  "lat": -20.5204254,
+  "lon": -43.6949497,
+  "tags": {
+    "amenity": "place_of_worship",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107618,
+  "lat": -20.5184736,
+  "lon": -43.6921576,
+  "tags": {
+    "name": "Hotel Ouro de Minas",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107672,
+  "lat": -20.5161876,
+  "lon": -43.6929864,
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "chapel",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107673,
+  "lat": -20.5254569,
+  "lon": -43.6935335,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Bradesco",
+    "brand:wikidata": "Q806181",
+    "check_date": "2025-11-11",
+    "name": "Bradesco",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107674,
+  "lat": -20.5228897,
+  "lon": -43.6959261,
+  "tags": {
+    "amenity": "police"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107675,
+  "lat": -20.5217618,
+  "lon": -43.6900654,
+  "tags": {
+    "amenity": "clinic",
+    "name": "Centro de Saúde Mental"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107677,
+  "lat": -20.5251881,
+  "lon": -43.6948612,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Maranta",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192107678,
+  "lat": -20.5240553,
+  "lon": -43.6944133,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Assembléia de Deus OB Centro",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109433,
+  "lat": -20.5264366,
+  "lon": -43.6964572,
+  "tags": {
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109434,
+  "lat": -20.5262582,
+  "lon": -43.6968997,
+  "tags": {
+    "shop": "variety_store"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109435,
+  "lat": -20.5263135,
+  "lon": -43.6967897,
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Caixa Econômica Federal",
+    "brand:wikidata": "Q835283",
+    "check_date": "2025-11-11",
+    "name": "Caixa Econômica Federal"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109437,
+  "lat": -20.5311639,
+  "lon": -43.6882550,
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109438,
+  "lat": -20.5310873,
+  "lon": -43.6879838,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109439,
+  "lat": -20.5380738,
+  "lon": -43.7031466,
+  "tags": {
+    "amenity": "place_of_worship",
+    "denomination": "evangelical",
+    "name": "Igreja Assembléia de Deus OB São Francisco",
+    "religion": "christian"
+  }
+},
+{
+  "type": "node",
+  "id": 6192109472,
+  "lat": -20.5429704,
+  "lon": -43.7098829,
+  "tags": {
+    "amenity": "fuel"
+  }
+},
+{
+  "type": "node",
+  "id": 7622917538,
+  "lat": -20.5186870,
+  "lon": -43.7078317,
+  "tags": {
+    "name": "Supermercado Líder",
+    "opening_hours": "09:00-21:00",
+    "payment:cash": "yes",
+    "payment:mastercard": "yes",
+    "payment:visa": "yes",
+    "phone": "+55 31 98634-1011",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 8828279317,
+  "lat": -20.5134024,
+  "lon": -43.7140546,
+  "tags": {
+    "amenity": "fuel",
+    "compressed_air": "yes",
+    "name": "Posto Pioneiros"
+  }
+},
+{
+  "type": "node",
+  "id": 8828280317,
+  "lat": -20.5112666,
+  "lon": -43.7133094,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Pizzaria Alternativa"
+  }
+},
+{
+  "type": "node",
+  "id": 8828280318,
+  "lat": -20.5247724,
+  "lon": -43.7052008,
+  "tags": {
+    "name": "Bike Podium",
+    "shop": "bicycle"
+  }
+},
+{
+  "type": "node",
+  "id": 8828290717,
+  "lat": -20.5182502,
+  "lon": -43.6981697,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Restaurante Caminho do Ouro"
+  }
+},
+{
+  "type": "node",
+  "id": 12372322374,
+  "lat": -20.5234582,
+  "lon": -43.6922017,
+  "tags": {
+    "addr:city": "Ouro Branco",
+    "addr:postcode": "36420-000",
+    "addr:street": "Rua José Geraldo",
+    "addr:suburb": "Centro",
+    "amenity": "restaurant",
+    "name": "Elmiras Restaurante"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844928,
+  "lat": -20.5217963,
+  "lon": -43.6921230,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "Xisto",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844929,
+  "lat": -20.5225728,
+  "lon": -43.6921495,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "Lojas Marimbas",
+    "shop": "electronics"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844930,
+  "lat": -20.5227416,
+  "lon": -43.6912521,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "ABC Premium",
+    "shop": "greengrocer"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844931,
+  "lat": -20.5237221,
+  "lon": -43.6911083,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "Novo Horizonte",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844932,
+  "lat": -20.5237023,
+  "lon": -43.6926529,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "Ótica Central",
+    "shop": "optician"
+  }
+},
+{
+  "type": "node",
+  "id": 13296844933,
+  "lat": -20.5245608,
+  "lon": -43.6932280,
+  "tags": {
+    "check_date": "2025-11-11",
+    "name": "Indiana",
+    "shop": "chemist"
+  }
+},
+{
+  "type": "node",
+  "id": 14068497629,
+  "lat": -20.5227448,
+  "lon": -43.6989725,
+  "tags": {
+    "name": "Supermercado Farid",
+    "shop": "supermarket"
+  }
+},
+{
+  "type": "way",
+  "id": 202657140,
+  "center": {
+    "lat": -20.5333397,
+    "lon": -43.7133901
+  },
+  "tags": {
+    "leisure": "sports_centre"
+  }
+},
+{
+  "type": "way",
+  "id": 202657143,
+  "center": {
+    "lat": -20.5334832,
+    "lon": -43.7133618
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Colégio Estadual Levindo Vieira"
+  }
+},
+{
+  "type": "way",
+  "id": 202759118,
+  "center": {
+    "lat": -20.5305155,
+    "lon": -43.7205723
+  },
+  "tags": {
+    "leisure": "sports_centre"
+  }
+},
+{
+  "type": "way",
+  "id": 202759156,
+  "center": {
+    "lat": -20.5367920,
+    "lon": -43.7044717
+  },
+  "tags": {
+    "amenity": "school"
+  }
+},
+{
+  "type": "way",
+  "id": 202759188,
+  "center": {
+    "lat": -20.5302911,
+    "lon": -43.7205569
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal do Bairro Metalúrgicos"
+  }
+},
+{
+  "type": "way",
+  "id": 202759198,
+  "center": {
+    "lat": -20.5369063,
+    "lon": -43.7044740
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "name": "Creche Municipal",
+    "operator": "Prefeitura de Ouro Branco"
+  }
+},
+{
+  "type": "way",
+  "id": 202897505,
+  "center": {
+    "lat": -20.5318498,
+    "lon": -43.6878765
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 202897513,
+  "center": {
+    "lat": -20.5204424,
+    "lon": -43.6853052
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "soccer",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 202897521,
+  "center": {
+    "lat": -20.5219676,
+    "lon": -43.6865550
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Estadual Cônico da Silva"
+  }
+},
+{
+  "type": "way",
+  "id": 202897522,
+  "center": {
+    "lat": -20.5210532,
+    "lon": -43.6823909
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 202897530,
+  "center": {
+    "lat": -20.5129282,
+    "lon": -43.7087956
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Colégio Arquidiocesano"
+  }
+},
+{
+  "type": "way",
+  "id": 202897556,
+  "center": {
+    "lat": -20.5257055,
+    "lon": -43.7014325
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 202897568,
+  "center": {
+    "lat": -20.5117564,
+    "lon": -43.6895849
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 202897586,
+  "center": {
+    "lat": -20.5128497,
+    "lon": -43.7091244
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 202897588,
+  "center": {
+    "lat": -20.5316140,
+    "lon": -43.6880163
+  },
+  "tags": {
+    "amenity": "school",
+    "education": "school",
+    "name": "Escola Municipal Geraldo Marino Vieira"
+  }
+},
+{
+  "type": "way",
+  "id": 202897597,
+  "center": {
+    "lat": -20.5219495,
+    "lon": -43.6866026
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 202897598,
+  "center": {
+    "lat": -20.5335707,
+    "lon": -43.6890607
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 202897600,
+  "center": {
+    "lat": -20.5265937,
+    "lon": -43.6884782
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 203035105,
+  "center": {
+    "lat": -20.5211820,
+    "lon": -43.7021067
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "soccer",
+    "surface": "grass"
+  }
+},
+{
+  "type": "way",
+  "id": 203035116,
+  "center": {
+    "lat": -20.5149981,
+    "lon": -43.7067636
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal Livremente"
+  }
+},
+{
+  "type": "way",
+  "id": 203135466,
+  "center": {
+    "lat": -20.5117913,
+    "lon": -43.7259115
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça Tomás Antônio Gonzaga"
+  }
+},
+{
+  "type": "way",
+  "id": 360091951,
+  "center": {
+    "lat": -20.5209752,
+    "lon": -43.6982170
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 360091952,
+  "center": {
+    "lat": -20.5219071,
+    "lon": -43.6836155
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "multi"
+  }
+},
+{
+  "type": "way",
+  "id": 360091967,
+  "center": {
+    "lat": -20.5243022,
+    "lon": -43.6915762
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça Sagrados Corações"
+  }
+},
+{
+  "type": "way",
+  "id": 360091968,
+  "center": {
+    "lat": -20.5207469,
+    "lon": -43.6919192
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça Santa Cruz"
+  }
+},
+{
+  "type": "way",
+  "id": 360091974,
+  "center": {
+    "lat": -20.5220670,
+    "lon": -43.6917337
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça Santa Cruz"
+  }
+},
+{
+  "type": "way",
+  "id": 360091992,
+  "center": {
+    "lat": -20.5212845,
+    "lon": -43.6950863
+  },
+  "tags": {
+    "alt_name": "Rodoviária de Ouro Branco",
+    "amenity": "bus_station",
+    "building": "yes",
+    "bus": "yes",
+    "name": "Terminal Rodoviário Ulysses Guimarães",
+    "public_transport": "station"
+  }
+},
+{
+  "type": "way",
+  "id": 360091993,
+  "center": {
+    "lat": -20.5256771,
+    "lon": -43.7024756
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "sports_centre",
+    "name": "Centro Poliesportivo",
+    "sport": "multi"
+  }
+},
+{
+  "type": "way",
+  "id": 360143581,
+  "center": {
+    "lat": -20.5151213,
+    "lon": -43.6906460
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça do Chalé",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 360143582,
+  "center": {
+    "lat": -20.5142686,
+    "lon": -43.6868003
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "multi"
+  }
+},
+{
+  "type": "way",
+  "id": 360143583,
+  "center": {
+    "lat": -20.5138101,
+    "lon": -43.6857396
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 360149058,
+  "center": {
+    "lat": -20.5247123,
+    "lon": -43.6901620
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 360149062,
+  "center": {
+    "lat": -20.5142043,
+    "lon": -43.7008030
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 360149064,
+  "center": {
+    "lat": -20.5151549,
+    "lon": -43.7010767
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 360149066,
+  "center": {
+    "lat": -20.5151488,
+    "lon": -43.6996905
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 360149067,
+  "center": {
+    "lat": -20.5151671,
+    "lon": -43.7009563
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 360149068,
+  "center": {
+    "lat": -20.5152845,
+    "lon": -43.7016067
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 360149069,
+  "center": {
+    "lat": -20.5151521,
+    "lon": -43.6996204
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 360151693,
+  "center": {
+    "lat": -20.5256632,
+    "lon": -43.7060396
+  },
+  "tags": {
+    "alt_name": "Rotor",
+    "leisure": "park",
+    "name": "Praça Governador Ozanam Coelho",
+    "source:name": "signpost;survey"
+  }
+},
+{
+  "type": "way",
+  "id": 360151695,
+  "center": {
+    "lat": -20.5209032,
+    "lon": -43.6919274
+  },
+  "tags": {
+    "addr:city": "Ouro Branco",
+    "addr:postcode": "36420-000",
+    "addr:street": "Praça Santa Cruz",
+    "addr:suburb": "Centro",
+    "amenity": "place_of_worship",
+    "building": "church",
+    "denomination": "catholic",
+    "name": "Igreja Matriz de Santo Antônio",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 360160806,
+  "center": {
+    "lat": -20.5094447,
+    "lon": -43.7179667
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Colégio Batista Mineiro"
+  }
+},
+{
+  "type": "way",
+  "id": 360374779,
+  "center": {
+    "lat": -20.5121085,
+    "lon": -43.7222230
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça José Bonifácio Andrada e Silva"
+  }
+},
+{
+  "type": "way",
+  "id": 378650364,
+  "center": {
+    "lat": -20.5438746,
+    "lon": -43.6675095
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 378660325,
+  "center": {
+    "lat": -20.5596719,
+    "lon": -43.6706013
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 378660862,
+  "center": {
+    "lat": -20.5431678,
+    "lon": -43.6479776
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 378672075,
+  "center": {
+    "lat": -20.5550228,
+    "lon": -43.6495906
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal Raimundo Campos",
+    "source": "Bing;IBGE"
+  }
+},
+{
+  "type": "way",
+  "id": 458551388,
+  "center": {
+    "lat": -20.4915355,
+    "lon": -43.6033137
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 480089212,
+  "center": {
+    "lat": -20.5216225,
+    "lon": -43.7445362
+  },
+  "tags": {
+    "amenity": "university",
+    "name": "Universidade Federal de São João del Rei - Campus Alto Paraopeba"
+  }
+},
+{
+  "type": "way",
+  "id": 480108957,
+  "center": {
+    "lat": -20.5257673,
+    "lon": -43.7014455
+  },
+  "tags": {
+    "leisure": "stadium",
+    "name": "Estádio Municipal José Mapa Filho",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 555859757,
+  "center": {
+    "lat": -20.5295638,
+    "lon": -43.7182492
+  },
+  "tags": {
+    "amenity": "kindergarten",
+    "building": "yes",
+    "name": "Creche Municipal do bairro Primeiro de Maio",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 555859760,
+  "center": {
+    "lat": -20.5163483,
+    "lon": -43.6868119
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal do bairro Luzia Augusta",
+    "operator": "Prefeitura de Ouro Branco",
+    "source": "Bing;OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555859761,
+  "center": {
+    "lat": -20.5147533,
+    "lon": -43.6871462
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "name": "Igreja Nossa Senhora das Graças",
+    "religion": "christian",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555859762,
+  "center": {
+    "lat": -20.5143180,
+    "lon": -43.6845319
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "chapel",
+    "name": "Capelinha Pé da Serra",
+    "religion": "christian",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555861452,
+  "center": {
+    "lat": -20.5256391,
+    "lon": -43.7021043
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 555861453,
+  "center": {
+    "lat": -20.5259086,
+    "lon": -43.7020825
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 555861454,
+  "center": {
+    "lat": -20.5256968,
+    "lon": -43.7028810
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 555861455,
+  "center": {
+    "lat": -20.5259303,
+    "lon": -43.7028682
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 555861464,
+  "center": {
+    "lat": -20.5265647,
+    "lon": -43.7037232
+  },
+  "tags": {
+    "leisure": "park",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 555861465,
+  "center": {
+    "lat": -20.5265463,
+    "lon": -43.7036169
+  },
+  "tags": {
+    "amenity": "courthouse",
+    "building": "yes",
+    "name": "Fórum da Comarca de Ouro branco",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555862218,
+  "center": {
+    "lat": -20.5266789,
+    "lon": -43.6940103
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha Nossa Senhora Mãe dos Homens",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555862222,
+  "center": {
+    "lat": -20.5275522,
+    "lon": -43.6933441
+  },
+  "tags": {
+    "building": "yes",
+    "leisure": "pitch",
+    "name": "Quadra Poliesportiva",
+    "source": "Bing",
+    "sport": "multi",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 555862223,
+  "center": {
+    "lat": -20.5271098,
+    "lon": -43.6938990
+  },
+  "tags": {
+    "amenity": "school",
+    "check_date": "2025-11-11",
+    "name": "Escola Municipal João XXIII",
+    "start_date": "1965"
+  }
+},
+{
+  "type": "way",
+  "id": 555862224,
+  "center": {
+    "lat": -20.5275287,
+    "lon": -43.6936791
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "Escola Municipal Maria Auxiliadora Torres",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555862505,
+  "center": {
+    "lat": -20.5260196,
+    "lon": -43.6940612
+  },
+  "tags": {
+    "landuse": "retail",
+    "source": "Bing;OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555862511,
+  "center": {
+    "lat": -20.5258903,
+    "lon": -43.6939841
+  },
+  "tags": {
+    "building": "hotel",
+    "check_date": "2025-11-11",
+    "name": "Hotel Mirante da Serra",
+    "source": "Bing",
+    "source:name": "OSM Note",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 555862512,
+  "center": {
+    "lat": -20.5266319,
+    "lon": -43.6948310
+  },
+  "tags": {
+    "landuse": "retail",
+    "source": "Bing;OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555862515,
+  "center": {
+    "lat": -20.5271329,
+    "lon": -43.6947343
+  },
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Santander",
+    "brand:wikidata": "Q5835668",
+    "building": "yes",
+    "check_date": "2025-11-11",
+    "name": "Santander",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 555862527,
+  "center": {
+    "lat": -20.5266768,
+    "lon": -43.6955814
+  },
+  "tags": {
+    "amenity": "fuel",
+    "building": "roof",
+    "check_date": "2025-11-11",
+    "name": "Petrobras",
+    "source": "Bing;OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555863200,
+  "center": {
+    "lat": -20.5243218,
+    "lon": -43.6927159
+  },
+  "tags": {
+    "amenity": "bank",
+    "atm": "yes",
+    "brand": "Itaú Unibanco",
+    "brand:wikidata": "Q1424293",
+    "building": "yes",
+    "name": "Itaú",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555863201,
+  "center": {
+    "lat": -20.5237946,
+    "lon": -43.6921019
+  },
+  "tags": {
+    "building": "yes",
+    "check_date": "2025-11-11",
+    "name": "Hotel Verdes Mares",
+    "source": "DigitalGlobe Standard",
+    "source:name": "OSM Note",
+    "tourism": "hotel"
+  }
+},
+{
+  "type": "way",
+  "id": 555863204,
+  "center": {
+    "lat": -20.5240277,
+    "lon": -43.6916229
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "yes",
+    "check_date": "2025-11-11",
+    "name": "Prefeitura Municipal de Ouro Branco",
+    "source": "DigitalGlobe Standard",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555863205,
+  "center": {
+    "lat": -20.5237949,
+    "lon": -43.6916078
+  },
+  "tags": {
+    "amenity": "townhall",
+    "building": "yes",
+    "name": "Anexo 1",
+    "operator": "Prefeitura de Ouro Branco",
+    "source": "DigitalGlobe Standard",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555863471,
+  "center": {
+    "lat": -20.5168282,
+    "lon": -43.6867857
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "denomination": "evangelical",
+    "name": "Assembléeia de Deus Missão",
+    "religion": "christian",
+    "source": "DigitalGlobe Standard"
+  }
+},
+{
+  "type": "way",
+  "id": 555863472,
+  "center": {
+    "lat": -20.5150316,
+    "lon": -43.6902257
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "source": "DigitalGlobe Standard"
+  }
+},
+{
+  "type": "way",
+  "id": 555863474,
+  "center": {
+    "lat": -20.5150365,
+    "lon": -43.6900648
+  },
+  "tags": {
+    "leisure": "park",
+    "source": "DigitalGlobe Standard"
+  }
+},
+{
+  "type": "way",
+  "id": 555863475,
+  "center": {
+    "lat": -20.5152243,
+    "lon": -43.6910426
+  },
+  "tags": {
+    "building": "yes",
+    "name": "Sine Ouro Branco",
+    "office": "employment_agency",
+    "source": "DigitalGlobe Standard",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555863675,
+  "center": {
+    "lat": -20.5186584,
+    "lon": -43.6856564
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "church",
+    "denomination": "jehovahs_witness",
+    "name": "Salão do Reino das Testemunhas de Jeová",
+    "religion": "christian",
+    "source": "Bing",
+    "source:name": "OSM Note"
+  }
+},
+{
+  "type": "way",
+  "id": 555865049,
+  "center": {
+    "lat": -20.5217362,
+    "lon": -43.6858304
+  },
+  "tags": {
+    "leisure": "park",
+    "source": "Bing"
+  }
+},
+{
+  "type": "way",
+  "id": 555995517,
+  "center": {
+    "lat": -20.5369023,
+    "lon": -43.7038139
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "DGS"
+  }
+},
+{
+  "type": "way",
+  "id": 555995528,
+  "center": {
+    "lat": -20.5337982,
+    "lon": -43.7174347
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha do bairro Primeiro de Maio",
+    "source": "DGS;OSm Note"
+  }
+},
+{
+  "type": "way",
+  "id": 558847864,
+  "center": {
+    "lat": -20.5362226,
+    "lon": -43.7148559
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça das Rotas"
+  }
+},
+{
+  "type": "way",
+  "id": 558847866,
+  "center": {
+    "lat": -20.5184841,
+    "lon": -43.7048482
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 558847867,
+  "center": {
+    "lat": -20.5183743,
+    "lon": -43.7010413
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 558847869,
+  "center": {
+    "lat": -20.5145931,
+    "lon": -43.7030960
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 558847878,
+  "center": {
+    "lat": -20.5169454,
+    "lon": -43.7060714
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "praça do siderurgia"
+  }
+},
+{
+  "type": "way",
+  "id": 558849076,
+  "center": {
+    "lat": -20.5130696,
+    "lon": -43.7247086
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 559263716,
+  "center": {
+    "lat": -20.5215011,
+    "lon": -43.7009341
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 608426395,
+  "center": {
+    "lat": -20.5217017,
+    "lon": -43.6835510
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha do Nova Serrana"
+  }
+},
+{
+  "type": "way",
+  "id": 608426397,
+  "center": {
+    "lat": -20.5204884,
+    "lon": -43.6842177
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 608426399,
+  "center": {
+    "lat": -20.5168021,
+    "lon": -43.6926461
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha do Céu"
+  }
+},
+{
+  "type": "way",
+  "id": 608426400,
+  "center": {
+    "lat": -20.5285428,
+    "lon": -43.6907461
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha do belvedere"
+  }
+},
+{
+  "type": "way",
+  "id": 608426401,
+  "center": {
+    "lat": -20.5306316,
+    "lon": -43.7169818
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Pracinha e academia ao ar livre"
+  }
+},
+{
+  "type": "way",
+  "id": 608426402,
+  "center": {
+    "lat": -20.5318962,
+    "lon": -43.7235439
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 634843543,
+  "center": {
+    "lat": -20.5374178,
+    "lon": -43.7042784
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 634862012,
+  "center": {
+    "lat": -20.5261474,
+    "lon": -43.7085144
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 661408173,
+  "center": {
+    "lat": -20.5145482,
+    "lon": -43.7011386
+  },
+  "tags": {
+    "leisure": "sports_centre",
+    "name": "AEA Siderurgia"
+  }
+},
+{
+  "type": "way",
+  "id": 661408180,
+  "center": {
+    "lat": -20.5277638,
+    "lon": -43.6882367
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 661408182,
+  "center": {
+    "lat": -20.5276355,
+    "lon": -43.6881866
+  },
+  "tags": {
+    "leisure": "sports_centre",
+    "name": "Ouro Branco esporte Clube"
+  }
+},
+{
+  "type": "way",
+  "id": 661408184,
+  "center": {
+    "lat": -20.5092473,
+    "lon": -43.7207554
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 661408187,
+  "center": {
+    "lat": -20.5101572,
+    "lon": -43.7180974
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça CBM"
+  }
+},
+{
+  "type": "way",
+  "id": 661408189,
+  "center": {
+    "lat": -20.5113227,
+    "lon": -43.7186447
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 661408191,
+  "center": {
+    "lat": -20.5077430,
+    "lon": -43.7271618
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça Joaquim da Silva Xavier"
+  }
+},
+{
+  "type": "way",
+  "id": 661408193,
+  "center": {
+    "lat": -20.5352478,
+    "lon": -43.7146053
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+  }
+},
+{
+  "type": "way",
+  "id": 661408195,
+  "center": {
+    "lat": -20.5351954,
+    "lon": -43.7144477
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+  }
+},
+{
+  "type": "way",
+  "id": 661408197,
+  "center": {
+    "lat": -20.5350466,
+    "lon": -43.7140944
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "multi",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 661408199,
+  "center": {
+    "lat": -20.5349005,
+    "lon": -43.7137091
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "soccer",
+    "surface": "sand"
+  }
+},
+{
+  "type": "way",
+  "id": 661408201,
+  "center": {
+    "lat": -20.5349906,
+    "lon": -43.7139036
+  },
+  "tags": {
+    "leisure": "sports_centre"
+  }
+},
+{
+  "type": "way",
+  "id": 671257718,
+  "center": {
+    "lat": -20.5126883,
+    "lon": -43.7096013
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 671257723,
+  "center": {
+    "lat": -20.5121098,
+    "lon": -43.7092083
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 702235519,
+  "center": {
+    "lat": -20.5118309,
+    "lon": -43.7008010
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 926305388,
+  "center": {
+    "lat": -20.5086668,
+    "lon": -43.7190554
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+  }
+},
+{
+  "type": "way",
+  "id": 926305389,
+  "center": {
+    "lat": -20.5086088,
+    "lon": -43.7189105
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "tennis"
+  }
+},
+{
+  "type": "way",
+  "id": 1025049111,
+  "center": {
+    "lat": -20.5148315,
+    "lon": -43.7007181
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1072176331,
+  "center": {
+    "lat": -20.5129288,
+    "lon": -43.7319771
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 1072176332,
+  "center": {
+    "lat": -20.5123067,
+    "lon": -43.7306806
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 1072176333,
+  "center": {
+    "lat": -20.5792521,
+    "lon": -43.7259434
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 1072176335,
+  "center": {
+    "lat": -20.5865268,
+    "lon": -43.6717783
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 1072176336,
+  "center": {
+    "lat": -20.5648208,
+    "lon": -43.6166571
+  },
+  "tags": {
+    "leisure": "pitch",
+    "source": "Bing;IBGE",
+    "sport": "soccer"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692880,
+  "center": {
+    "lat": -20.5312112,
+    "lon": -43.6882143
+  },
+  "tags": {
+    "leisure": "park"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692881,
+  "center": {
+    "lat": -20.5310987,
+    "lon": -43.6879783
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692882,
+  "center": {
+    "lat": -20.5312034,
+    "lon": -43.6882025
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692884,
+  "center": {
+    "lat": -20.5325508,
+    "lon": -43.6895994
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "religion": "christian"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692887,
+  "center": {
+    "lat": -20.5324497,
+    "lon": -43.6895619
+  },
+  "tags": {
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692890,
+  "center": {
+    "lat": -20.5285478,
+    "lon": -43.6905661
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692896,
+  "center": {
+    "lat": -20.5180834,
+    "lon": -43.6982413
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692898,
+  "center": {
+    "lat": -20.5200746,
+    "lon": -43.6991679
+  },
+  "tags": {
+    "place": "square"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692906,
+  "center": {
+    "lat": -20.5277794,
+    "lon": -43.6880012
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692909,
+  "center": {
+    "lat": -20.5264345,
+    "lon": -43.6890428
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "way",
+  "id": 1452692912,
+  "center": {
+    "lat": -20.5170600,
+    "lon": -43.7031908
+  },
+  "tags": {
+    "leisure": "pitch"
+  }
+},
+{
+  "type": "relation",
+  "id": 6921676,
+  "center": {
+    "lat": -20.4727340,
+    "lon": -43.5866452
+  },
+  "tags": {
+    "boundary": "protected_area",
+    "leisure": "nature_reserve",
+    "name": "Monumento Natural Estadual de Itatiaia",
+    "operator": "Instituto Estadual de Florestas",
+    "protection_title": "monumento natural",
+    "source": "Public Law DECRETO 45179, DE 21/09/2009",
+    "start_date": "2009-09-21",
+    "tourism": "attraction",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 9195744,
+  "center": {
+    "lat": -20.5127711,
+    "lon": -43.7147659
+  },
+  "tags": {
+    "alt_name": "Universidade IFMG",
+    "amenity": "university",
+    "name": "Instituto Federal de Minhas Gerais",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}

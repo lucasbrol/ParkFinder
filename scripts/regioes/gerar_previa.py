@@ -18,22 +18,22 @@ HTML = """<!doctype html>
 .rotulo{background:transparent;border:0;box-shadow:none;font-size:11px;font-weight:600;color:#222;text-shadow:0 0 3px #fff,0 0 3px #fff}</style>
 </head><body><div id="map"></div><script>
 const dados = __GEOJSON__;
-const map = L.map('map');
+const map = L.map('map'); window.lmap = map;
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }).addTo(map);
 const camada = L.geoJSON(dados, {
-  style: f => f.properties.estudo_de_caso
-    ? {color:'#c2410c', weight:2, fillColor:'#f97316', fillOpacity:0.35}
-    : {color:'#475569', weight:1, fillColor:'#94a3b8', fillOpacity:0.12, dashArray:'3'},
+  style: f => (f.properties.tipo === 'polo' || f.properties.estudo_de_caso)
+    ? {color:'#c2410c', weight:2, fillColor:'#f97316', fillOpacity:0.4}
+    : {color:'#1d4ed8', weight:1, fillColor:'#60a5fa', fillOpacity:0.15},
   onEachFeature: (f, l) => {
     const p = f.properties;
-    l.bindTooltip(p.nome, {permanent: p.estudo_de_caso, direction:'center', className:'rotulo'});
-    l.bindPopup(`<b>${p.nome}</b><br>${p.osm_id}<br>Área: ${p.area_km2} km²<br><small>${p.metodo}</small>`);
+    l.bindTooltip(p.nome, {permanent: p.tipo === 'bairro' || p.estudo_de_caso === true, direction:'center', className:'rotulo'});
+    l.bindPopup(`<b>${p.nome}</b><br>Área: ${p.area_km2} km²${p.pois && p.pois.length ? '<br>Pontos: ' + p.pois.join(', ') : ''}<br><small>${p.metodo}</small>`);
   }}).addTo(map);
 map.fitBounds(camada.getBounds());
 const leg = L.control({position:'bottomleft'});
 leg.onAdd = () => { const d = L.DomUtil.create('div','legenda');
-  d.innerHTML = '<i style="background:#f97316"></i>Regiões do estudo de caso<br><i style="background:#cbd5e1"></i>Demais bairros (Voronoi OSM)';
+  d.innerHTML = '<i style="background:#f97316"></i>Polos de atração (escolas, comércio, praças)<br><i style="background:#93c5fd"></i>Zonas de bairro';
   return d; };
 leg.addTo(map);
 </script></body></html>
