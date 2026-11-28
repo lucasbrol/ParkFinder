@@ -67,6 +67,14 @@ A busca por limites oficiais de bairros encontrou apenas o Plano Diretor e a lei
 **Resultado:** apenas **9 áreas de estacionamento** mapeadas em Ouro Branco. Nenhuma tem nome. Só uma tem informação de cobrança (`fee=yes`, `access=customers`). Não há estacionamento em via (`parking:*`) mapeado.
 **Como foi usado:** os 9 pontos são importados como base inicial. Os demais dados (nome, se é pago, preço, horário) serão completados por **levantamento de campo** do autor, registrado com a origem `levantamento`.
 
+### 1.6 Pontos de interesse e ruas (zonas da cidade inteira)
+
+**Como foi acessado:** consultas à Overpass API em 27/11/2026.
+- Pontos de interesse (escolas, comércio, serviços, igrejas, praças, parques): servidor principal `overpass-api.de`, base OSM `2026-11-27T18:12:03Z`, 250 elementos. Consulta: [`scripts/regioes/consulta_pois.overpassql`](../scripts/regioes/consulta_pois.overpassql). Resposta: [`data/raw/osm_ouro_branco_pois_2026-11-27.json`](../data/raw/osm_ouro_branco_pois_2026-11-27.json).
+- Ruas (`highway`): o servidor principal estava sobrecarregado (HTTP 502), então foi usado o **espelho** `overpass.kumi.systems`, cuja base OSM é de `2026-06-01T08:52:28Z` (mais antiga), com 1.341 trechos. Consulta: [`scripts/regioes/consulta_ruas.overpassql`](../scripts/regioes/consulta_ruas.overpassql). Resposta: [`data/raw/osm_ouro_branco_ruas_2026-11-27.json`](../data/raw/osm_ouro_branco_ruas_2026-11-27.json).
+
+**Observação sobre a cobertura:** o comércio está pouco mapeado no OSM (13 lojas e 5 restaurantes). Escolas (20), igrejas (49) e praças e parques (39) estão bem representados. O gerador aceita um CSV de pontos levantados em campo (`--extra`) para completar o comércio.
+
 ---
 
 ## 2. Ferramentas e serviços
@@ -131,6 +139,21 @@ FastAPI, PostgreSQL/PostGIS, Docker, JWT e bcrypt já estão referenciados no TC
 
 **Uso:** cada viagem guarda a chance que o app mostrou e o resultado informado pelo motorista. O escore de Brier (erro quadrático médio entre a chance mostrada e o resultado 0/1) e a taxa de sucesso por classe medem a qualidade das previsões. Isso complementa a validação por amostragem da Seção 4.12.
 
+### 3.4 Zonas da cidade (polos de atração)
+
+- ESTER, M.; KRIEGEL, H.-P.; SANDER, J.; XU, X. A density-based algorithm for discovering clusters in large spatial databases with noise. In: INTERNATIONAL CONFERENCE ON KNOWLEDGE DISCOVERY AND DATA MINING (KDD-96), 2., 1996, Portland. **Proceedings** [...]. Menlo Park: AAAI Press, 1996. p. 226-231. (DBSCAN: agrupamento dos pontos de interesse por densidade.)
+- MACQUEEN, J. Some methods for classification and analysis of multivariate observations. In: BERKELEY SYMPOSIUM ON MATHEMATICAL STATISTICS AND PROBABILITY, 5., 1967, Berkeley. **Proceedings** [...]. Berkeley: University of California Press, 1967. v. 1, p. 281-297. (k-means: divisão dos polos grandes.)
+- SERRA, J. **Image analysis and mathematical morphology**. London: Academic Press, 1982. (Fechamento morfológico usado para formar a mancha urbana a partir das ruas.)
+- SHAPELY. **shapely.coverage_simplify**. Versão 2.2. Disponível em: https://shapely.readthedocs.io. Acesso em: 27 nov. 2026. (Simplificação conjunta que mantém as bordas compartilhadas entre zonas vizinhas.)
+
+**Método (27/11/2026)**, script [`scripts/regioes/gerar_zonas.py`](../scripts/regioes/gerar_zonas.py), resultado [`data/regioes/ouro_branco_zonas.geojson`](../data/regioes/ouro_branco_zonas.geojson), prévia `docs/previa_zonas.html`:
+1. **Mancha urbana**: buffer de 45 m das ruas locais (vias `unclassified` só se pavimentadas: 98 de 143 eram de terra), fechamento morfológico de 80 m e descarte de manchas pequenas e isoladas.
+2. **Zonas de bairro**: Voronoi dos 30 pontos de bairro do OSM, recortado pela mancha.
+3. **Polos de atração**: DBSCAN ponderado (raio de 170 m, peso mínimo 3). Pesos: escola 3; comércio e serviços 2; igreja, praça e parque 1. Cada polo tem buffer de 110 m. Polos acima de 15 ha são divididos por k-means e Voronoi. Uma escola sozinha forma um polo; um comércio sozinho, não.
+4. **Zonas finais**: polos + restante de cada bairro. Fragmentos menores que 1,5 ha são incorporados ao vizinho. A simplificação é conjunta (tolerância de 4 m), sem sobreposições.
+
+**Resultado:** 54 zonas (30 de bairro + 24 polos) cobrindo 15,9 km² de área urbana.
+
 ---
 
 ## 4. Decisões de projeto (mudanças e detalhamentos em relação ao TCC I)
@@ -163,3 +186,8 @@ Registro para a monografia do TCC II: o que mudou em relação ao documento do T
 | 26/11/2026 | App em **React Native com Expo (SDK 58)**, testado pelo **Expo Go**. No celular, o **react-native-maps** substitui o Leaflet do TCC I, mantendo a base cartográfica do **OpenStreetMap** (camada `UrlTile`, com atribuição). | O Leaflet é uma biblioteca para navegador. O react-native-maps é o mapa nativo disponível no Expo Go e mantém React e OSM, coerentes com o TCC I. |
 | 26/11/2026 | Detecção de chegada **com o app aberto** (GPS em primeiro plano, raio de 150 m), além do botão "Cheguei". O lembrete de feedback é uma notificação local 20 min após o início da viagem. | O Expo Go não permite localização em segundo plano. Uma *development build* com geofencing fica como evolução. |
 | 26/11/2026 | O app descobre o endereço da API pelo IP do computador que serve o Expo (porta 8000), ou por `EXPO_PUBLIC_API_URL`. | Permite testar no celular na mesma rede Wi-Fi sem configuração. |
+| 27/11/2026 | Regiões passam a cobrir a **cidade inteira** com **54 zonas**: 30 de bairro + 24 **polos de atração** (escolas, comércio, serviços, praças, igrejas), substituindo as 5 regiões do estudo de caso. | Pedido do autor: dentro de um mesmo bairro a facilidade de estacionar muda muito perto desses pontos. O método está na Seção 3.4. |
+| 27/11/2026 | **Efeito colateral a acompanhar:** com mais zonas, cada uma recebe menos contribuições e fica "insuficiente" com mais frequência (*cold start*, Seção 4.7). | A janela, o mínimo de contribuições e uma eventual agregação "polo → bairro" quando faltam dados entram na calibração. |
+| 27/11/2026 | A disponibilidade pode ser pedida **sem os polígonos** (`?geometry=false`). O app baixa os polígonos uma vez e atualiza só os níveis a cada 30 s (12 KB em vez de 171 KB). | Economia de dados móveis e bateria com 54 zonas. |
+| 27/11/2026 | App: abas JavaScript (`expo-router/js-tabs`) no lugar das abas nativas. | Na barra nativa do iOS o conteúdo passa por baixo, e ela cobria os botões inferiores do mapa. |
+| 27/11/2026 | **Verificação de e-mail adiada.** | Exige um provedor de envio de e-mail (conta, credenciais, domínio) e aumenta a barreira de entrada justamente na fase de recrutar voluntários para a coleta. Proposta para mais adiante: código de 6 dígitos por e-mail, exigido só para contribuir. |
