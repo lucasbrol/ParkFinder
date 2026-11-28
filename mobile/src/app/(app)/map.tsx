@@ -31,7 +31,7 @@ const DEFAULT_CENTER = { latitude: -20.5208, longitude: -43.6928 };
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
-  const { city, availability, lots, error, refresh, regionAvailability } = useCityData();
+  const { city, regions, availability, lots, error, refresh, regionAvailability } = useCityData();
   const { position, denied } = useUserLocation();
 
   const [destination, setDestination] = useState<Destination | null>(null);
@@ -242,22 +242,22 @@ export default function MapScreen() {
           zIndex={-1}
         />
 
-        {availability?.features.map((f) =>
-          f.geometry
-            ? polygonsFromGeometry(f.geometry).map((p, i) => (
-                <Polygon
-                  key={`r${f.properties.region_id}-${i}-${f.properties.level}`}
-                  coordinates={p.outer}
-                  holes={p.holes}
-                  fillColor={levels[f.properties.level].fill}
-                  strokeColor={levels[f.properties.level].color}
-                  strokeWidth={2}
-                  tappable
-                  onPress={() => !trip && !destination && setRegionInfo(f.properties)}
-                />
-              ))
-            : null,
-        )}
+        {regions.map((r) => {
+          const info = regionAvailability(r.properties.id);
+          const level = info?.level ?? 'insufficient';
+          return polygonsFromGeometry(r.geometry).map((p, i) => (
+            <Polygon
+              key={`r${r.properties.id}-${i}-${level}`}
+              coordinates={p.outer}
+              holes={p.holes}
+              fillColor={levels[level].fill}
+              strokeColor={levels[level].color}
+              strokeWidth={1.5}
+              tappable
+              onPress={() => !trip && !destination && info && setRegionInfo(info)}
+            />
+          ));
+        })}
 
         {lots.map((lot) => (
           <Marker

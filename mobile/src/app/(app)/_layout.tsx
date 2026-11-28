@@ -1,21 +1,37 @@
-import { NativeTabs } from 'expo-router/native-tabs';
+/**
+ * Abas do app. Usa as abas JavaScript (não as nativas): com elas a tela termina
+ * acima da barra de abas, então os cartões e botões do mapa nunca ficam por baixo dela.
+ */
+import { Tabs } from 'expo-router/js-tabs';
+import { Image, type ColorValue, type ImageSourcePropType } from 'react-native';
 
 import { colors } from '@/lib/theme';
 
+function icon(source: ImageSourcePropType) {
+  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Image source={source} style={{ width: size, height: size, tintColor: color }} />;
+  }
+  return TabIcon;
+}
+
 export default function AppTabs() {
   return (
-    <NativeTabs
-      backgroundColor="#fff"
-      indicatorColor="#DBEAFE"
-      labelStyle={{ selected: { color: colors.primary } }}>
-      <NativeTabs.Trigger name="map">
-        <NativeTabs.Trigger.Label>Mapa</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('@/assets/images/tabIcons/home.png')} renderingMode="template" />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="profile">
-        <NativeTabs.Trigger.Label>Perfil</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require('@/assets/images/tabIcons/explore.png')} renderingMode="template" />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textMuted,
+        tabBarStyle: { backgroundColor: '#fff', borderTopColor: colors.border },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+      }}>
+      <Tabs.Screen
+        name="map"
+        options={{ title: 'Mapa', tabBarIcon: icon(require('@/assets/images/tabIcons/home.png')) }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{ title: 'Perfil', tabBarIcon: icon(require('@/assets/images/tabIcons/explore.png')) }}
+      />
+    </Tabs>
   );
 }

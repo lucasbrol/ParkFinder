@@ -14,6 +14,7 @@ import type {
   GeocodeResult,
   ParkingLot,
   Progress,
+  RegionCollection,
   RegionOut,
   Trip,
   TripStart,
@@ -112,8 +113,11 @@ export const api = {
 
   // Cidade, regiões e disponibilidade
   cities: () => request<City[]>('GET', '/cities'),
+  /** Polígonos das regiões: baixados uma vez (a resposta é grande). */
+  cityRegions: (cityId: number) => request<RegionCollection>('GET', `/cities/${cityId}/regions`),
+  /** Níveis de disponibilidade sem os polígonos (resposta leve, usada na atualização periódica). */
   cityAvailability: (cityId: number) =>
-    request<AvailabilityCollection>('GET', `/cities/${cityId}/availability`),
+    request<AvailabilityCollection>('GET', `/cities/${cityId}/availability`, { query: { geometry: false } }),
   locateRegion: (latitude: number, longitude: number) =>
     request<RegionOut>('GET', '/regions/locate', { query: { latitude, longitude } }),
   regionAvailability: (regionId: number) =>

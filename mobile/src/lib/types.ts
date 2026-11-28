@@ -59,6 +59,11 @@ export interface RegionOut {
   source: string | null;
 }
 
+export interface RegionCollection {
+  type: 'FeatureCollection';
+  features: { type: 'Feature'; geometry: MultiPolygonGeometry; properties: RegionOut }[];
+}
+
 export interface ParkingLot {
   id: number;
   city_id: number;

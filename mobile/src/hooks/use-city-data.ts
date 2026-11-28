@@ -1,9 +1,12 @@
-/** Cidade atual, disponibilidade das regiões (atualizada periodicamente) e estacionamentos. */
+/**
+ * Cidade atual, polígonos das regiões (baixados uma vez), níveis de disponibilidade
+ * (atualizados a cada 30 s, sem geometria) e estacionamentos.
+ */
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { api } from '@/lib/api';
-import type { AvailabilityCollection, City, ParkingLot } from '@/lib/types';
+import type { AvailabilityCollection, City, ParkingLot, RegionCollection } from '@/lib/types';
 
 export const REFRESH_SECONDS = 30;
 
@@ -11,6 +14,7 @@ export function useCityData() {
   const [city, setCity] = useState<City | null>(null);
   const [availability, setAvailability] = useState<AvailabilityCollection | null>(null);
   const [lots, setLots] = useState<ParkingLot[]>([]);
+  const [regions, setRegions] = useState<RegionCollection['features']>([]);
   const [error, setError] = useState<string | null>(null);
 
   // Por enquanto há uma cidade (Ouro Branco); a API já suporta várias.
@@ -20,7 +24,12 @@ export function useCityData() {
         const cities = await api.cities();
         if (cities.length === 0) return setError('Nenhuma cidade cadastrada no servidor.');
         setCity(cities[0]);
-        setLots(await api.cityParkingLots(cities[0].id));
+        const [regionData, lotData] = await Promise.all([
+          api.cityRegions(cities[0].id),
+          api.cityParkingLots(cities[0].id),
+        ]);
+        setRegions(regionData.features);
+        setLots(lotData);
       } catch (e) {
         setError((e as Error).message);
       }
@@ -72,5 +81,5 @@ export function useCityData() {
     [availability],
   );
 
-  return { city, availability, lots, error, refresh, regionAvailability };
+  return { city, regions, availability, lots, error, refresh, regionAvailability };
 }
