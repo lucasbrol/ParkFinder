@@ -5,8 +5,9 @@
 import { useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { Button } from '@/components/ui';
-import { colors, radius } from '@/lib/theme';
+import { colors, radius, space, type } from '@/lib/theme';
 import type { Progress } from '@/lib/types';
 
 export type FeedbackMode = 'trip' | 'spontaneous';
@@ -61,8 +62,12 @@ export function FeedbackModal({
         <View style={styles.sheet}>
           {reward ? (
             <View style={styles.center}>
-              <Text style={styles.emoji}>🎉</Text>
-              <Text style={styles.title}>Obrigado!</Text>
+              <View style={styles.successIcon}>
+                <Icon name="checkmark-circle" size={48} color={colors.success} />
+              </View>
+              <Text style={styles.title} accessibilityRole="header">
+                Obrigado!
+              </Text>
               {gained !== null && gained > 0 ? (
                 <Text style={styles.points}>+{gained} pontos</Text>
               ) : (
@@ -80,33 +85,42 @@ export function FeedbackModal({
                   </Text>
                 </>
               )}
-              <Button title="Continuar" onPress={close} style={{ alignSelf: 'stretch', marginTop: 8 }} />
+              <Button title="Continuar" onPress={close} style={styles.continue} />
             </View>
           ) : (
             <>
-              <Text style={styles.title}>{copy.title}</Text>
+              <View style={styles.handle} />
+              <Text style={styles.title} accessibilityRole="header">
+                {copy.title}
+              </Text>
               {subtitle && <Text style={styles.muted}>{subtitle}</Text>}
               <View style={styles.answers}>
                 <Button
                   big
                   variant="success"
+                  icon="thumbs-up"
                   title={copy.yes}
                   onPress={() => answer(true)}
                   loading={sending === true}
                   disabled={sending === false}
-                  style={{ flex: 1 }}
+                  style={styles.flex}
                 />
                 <Button
                   big
                   variant="danger"
+                  icon="thumbs-down"
                   title={copy.no}
                   onPress={() => answer(false)}
                   loading={sending === false}
                   disabled={sending === true}
-                  style={{ flex: 1 }}
+                  style={styles.flex}
                 />
               </View>
-              {error && <Text style={styles.error}>{error}</Text>}
+              {error && (
+                <Text style={styles.error} accessibilityRole="alert">
+                  {error}
+                </Text>
+              )}
               <Button title="Agora não" variant="ghost" onPress={close} />
             </>
           )}
@@ -117,21 +131,32 @@ export function FeedbackModal({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(15,23,42,0.45)' },
+  flex: { flex: 1 },
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
   sheet: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.card,
     borderTopLeftRadius: radius.lg,
     borderTopRightRadius: radius.lg,
-    padding: 24,
-    paddingBottom: 36,
-    gap: 14,
+    padding: space.xxl,
+    paddingTop: space.sm,
+    paddingBottom: space.xxl + space.md,
+    gap: space.md + 2,
   },
-  center: { alignItems: 'center', gap: 8 },
-  emoji: { fontSize: 44 },
-  title: { fontSize: 24, fontWeight: '800', color: colors.text, textAlign: 'center' },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border },
+  center: { alignItems: 'center', gap: space.sm, paddingTop: space.lg },
+  successIcon: {
+    width: 76,
+    height: 76,
+    borderRadius: 38,
+    backgroundColor: '#DCFCE7',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { ...type.title, fontSize: 24, textAlign: 'center' },
   points: { fontSize: 32, fontWeight: '800', color: colors.success },
-  muted: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
-  impact: { fontSize: 15, color: colors.text, textAlign: 'center', marginTop: 4 },
-  answers: { flexDirection: 'row', gap: 12 },
+  muted: { ...type.bodyMuted, textAlign: 'center' },
+  impact: { ...type.body, textAlign: 'center', marginTop: space.xs },
+  answers: { flexDirection: 'row', gap: space.md },
   error: { color: colors.danger, textAlign: 'center' },
+  continue: { alignSelf: 'stretch', marginTop: space.sm },
 });

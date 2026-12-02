@@ -1,10 +1,12 @@
 /** Reporte tocado no mapa: detalhes e "ainda está aí?" (ou "encerrar", se for seu). */
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Button, IconButton } from '@/components/ui';
 import { api } from '@/lib/api';
-import { colors, reportKinds } from '@/lib/theme';
+import { haptics } from '@/lib/haptics';
+import { colors, reportKinds, space, type } from '@/lib/theme';
 import type { Report } from '@/lib/types';
 
 function minutesAgo(iso: string) {
@@ -30,7 +32,9 @@ export function ReportCard({
     setBusy(true);
     try {
       onChanged(await action());
+      haptics.success();
     } catch (e) {
+      haptics.error();
       Alert.alert('Não foi possível enviar', (e as Error).message);
     } finally {
       setBusy(false);
@@ -40,44 +44,48 @@ export function ReportCard({
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.icon}>{kind.icon}</Text>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>{kind.label}</Text>
-          <Text style={styles.meta}>
+        <View style={styles.icon}>
+          <Icon name={kind.icon} size={24} color={colors.warningText} />
+        </View>
+        <View style={styles.flex}>
+          <Text style={type.heading}>{kind.label}</Text>
+          <Text style={type.small}>
             {minutesAgo(report.created_at)}
             {report.confirmations > 0 ? ` · ${report.confirmations} confirmaram` : ''}
             {report.mine ? ' · reportado por você' : ''}
           </Text>
         </View>
-        <Pressable hitSlop={12} onPress={onClose} accessibilityLabel="Fechar">
-          <Text style={styles.close}>✕</Text>
-        </Pressable>
+        <IconButton icon="close" label="Fechar" size={36} floating={false} color={colors.textMuted} onPress={onClose} />
       </View>
       {report.note && <Text style={styles.note}>“{report.note}”</Text>}
 
       {report.mine ? (
         <Button
           title="Já foi resolvido (encerrar)"
+          icon="checkmark-done"
           variant="secondary"
           loading={busy}
           onPress={() => run(async () => (await api.closeReport(report.id), null))}
         />
       ) : report.my_vote != null ? (
-        <Text style={styles.thanks}>Obrigado por responder!</Text>
+        <View style={styles.thanksRow}>
+          <Icon name="checkmark-circle" size={18} color={colors.success} />
+          <Text style={styles.thanks}>Obrigado por responder!</Text>
+        </View>
       ) : (
         <>
-          <Text style={styles.question}>Ainda está aí?</Text>
+          <Text style={type.subtitle}>Ainda está aí?</Text>
           <View style={styles.actions}>
             <Button
               title="Não está mais"
               variant="secondary"
-              style={{ flex: 1 }}
+              style={styles.flex}
               disabled={busy}
               onPress={() => run(() => api.voteReport(report.id, false))}
             />
             <Button
               title="Sim, continua"
-              style={{ flex: 1 }}
+              style={styles.flex}
               disabled={busy}
               onPress={() => run(() => api.voteReport(report.id, true))}
             />
@@ -89,14 +97,19 @@ export function ReportCard({
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  icon: { fontSize: 30 },
-  title: { fontSize: 18, fontWeight: '800', color: colors.text },
-  meta: { fontSize: 12, color: colors.textMuted },
-  close: { fontSize: 18, color: colors.textMuted },
-  note: { fontSize: 14, color: colors.text, fontStyle: 'italic' },
-  question: { fontSize: 15, fontWeight: '700', color: colors.text },
-  actions: { flexDirection: 'row', gap: 10 },
+  flex: { flex: 1 },
+  container: { gap: space.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.warningSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  note: { ...type.body, fontStyle: 'italic' },
+  actions: { flexDirection: 'row', gap: space.md - 2 },
+  thanksRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
   thanks: { fontSize: 14, color: colors.success, fontWeight: '600' },
 });

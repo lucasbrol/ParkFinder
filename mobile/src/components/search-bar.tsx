@@ -8,8 +8,9 @@
 import { useState } from 'react';
 import { ActivityIndicator, Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Icon } from '@/components/icon';
 import { api } from '@/lib/api';
-import { colors, PLACE_ICON, radius, shadow } from '@/lib/theme';
+import { colors, FONT_SCALE_MAX, placeIcon, radius, shadow, space, type } from '@/lib/theme';
 import type { Destination, GeocodeResult, RecentDestination, SavedPlace } from '@/lib/types';
 
 const MAX_RECENTS = 5;
@@ -65,8 +66,10 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
   return (
     <View style={styles.wrapper}>
       <View style={styles.bar}>
-        <Text style={styles.icon}>⌕</Text>
+        <Icon name="search" size={22} color={colors.textMuted} />
         <TextInput
+          accessibilityLabel="Para onde você vai? Buscar destino"
+          maxFontSizeMultiplier={FONT_SCALE_MAX}
           value={query}
           onChangeText={(t) => {
             setQuery(t);
@@ -88,13 +91,14 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
         ) : query || focused ? (
           <Pressable
             hitSlop={10}
-            accessibilityLabel={query ? 'Limpar busca' : 'Fechar'}
+            accessibilityRole="button"
+            accessibilityLabel={query ? 'Limpar busca' : 'Fechar sugestões'}
             onPress={() => {
               if (query) return clear();
               Keyboard.dismiss();
               setFocused(false);
             }}>
-            <Text style={styles.clear}>✕</Text>
+            <Icon name="close-circle" size={20} color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
@@ -105,9 +109,13 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
             <Pressable
               key={`p${p.id}`}
               style={styles.result}
+              accessibilityRole="button"
+              accessibilityLabel={`Ir para ${p.name}${p.label ? `, ${p.label}` : ''}`}
               onPress={() => pick({ latitude: p.latitude, longitude: p.longitude, label: p.label ?? p.name })}>
-              <Text style={styles.rowIcon}>{PLACE_ICON[p.kind]}</Text>
-              <View style={{ flex: 1 }}>
+              <View style={styles.rowIcon}>
+                <Icon name={placeIcon[p.kind]} size={18} color={colors.primary} />
+              </View>
+              <View style={styles.flex}>
                 <Text style={styles.resultTitle}>{p.name}</Text>
                 {p.label && (
                   <Text style={styles.resultSub} numberOfLines={1}>
@@ -122,9 +130,13 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
             <Pressable
               key={`r${r.latitude},${r.longitude}`}
               style={styles.result}
+              accessibilityRole="button"
+              accessibilityLabel={`Destino recente: ${r.label ?? 'sem nome'}`}
               onPress={() => pick({ latitude: r.latitude, longitude: r.longitude, label: r.label ?? 'Destino recente' })}>
-              <Text style={styles.rowIcon}>🕘</Text>
-              <Text style={[styles.resultTitle, { flex: 1 }]} numberOfLines={1}>
+              <View style={[styles.rowIcon, styles.rowIconMuted]}>
+                <Icon name="time-outline" size={18} color={colors.textMuted} />
+              </View>
+              <Text style={[styles.resultTitle, styles.flex]} numberOfLines={1}>
                 {r.label ?? 'Destino recente'}
               </Text>
             </Pressable>
@@ -138,9 +150,14 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
           {results?.map((r, i) => (
             <Pressable
               key={`${r.latitude},${r.longitude},${i}`}
+              accessibilityRole="button"
+              accessibilityLabel={r.full_label ?? r.label}
               onPress={() => pick({ latitude: r.latitude, longitude: r.longitude, label: r.label })}
               style={styles.result}>
-              <View style={{ flex: 1 }}>
+              <View style={[styles.rowIcon, styles.rowIconMuted]}>
+                <Icon name="location-outline" size={18} color={colors.textMuted} />
+              </View>
+              <View style={styles.flex}>
                 <Text style={styles.resultTitle} numberOfLines={1}>
                   {r.label}
                 </Text>
@@ -159,41 +176,40 @@ export function SearchBar({ cityId, onSelect }: { cityId?: number; onSelect: (d:
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: 8 },
+  flex: { flex: 1 },
+  wrapper: { gap: space.sm },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    backgroundColor: '#fff',
+    gap: space.md - 2,
+    backgroundColor: colors.card,
     borderRadius: radius.lg,
-    paddingHorizontal: 16,
-    height: 54,
-    ...shadow,
+    paddingHorizontal: space.lg,
+    minHeight: 54,
+    ...shadow.md,
   },
-  icon: { fontSize: 22, color: colors.textMuted },
-  input: { flex: 1, fontSize: 17, color: colors.text },
-  clear: { fontSize: 16, color: colors.textMuted, padding: 4 },
-  results: { backgroundColor: '#fff', borderRadius: radius.md, overflow: 'hidden', maxHeight: 340, ...shadow },
+  input: { flex: 1, fontSize: 17, color: colors.text, paddingVertical: space.md },
+  results: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden', maxHeight: 340, ...shadow.md },
   result: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
+    gap: space.md,
+    paddingHorizontal: space.lg,
+    paddingVertical: space.md,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
-  rowIcon: { fontSize: 18 },
-  heading: {
-    paddingHorizontal: 16,
-    paddingTop: 10,
-    paddingBottom: 4,
-    fontSize: 12,
-    fontWeight: '700',
-    color: colors.textMuted,
-    textTransform: 'uppercase',
+  rowIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
+  rowIconMuted: { backgroundColor: colors.background },
+  heading: { ...type.overline, paddingHorizontal: space.lg, paddingTop: space.md - 2, paddingBottom: space.xs },
   resultTitle: { fontSize: 15, fontWeight: '600', color: colors.text },
-  resultSub: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
-  error: { padding: 14, color: colors.textMuted, fontSize: 14 },
+  resultSub: { ...type.small, marginTop: 2 },
+  error: { ...type.bodyMuted, fontSize: 14, padding: 14 },
 });

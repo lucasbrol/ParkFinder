@@ -1,14 +1,15 @@
 /** Perfil: progresso (incentivos), conquistas, viagens, lugares salvos e privacidade (LGPD). */
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DeleteAccountModal } from '@/components/delete-account-modal';
-import { Button, Card } from '@/components/ui';
+import { Icon } from '@/components/icon';
+import { Banner, Button, Card, EmptyState, IconButton, SectionTitle, Skeleton } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, levels, PLACE_ICON, radius, sourceText } from '@/lib/theme';
+import { colors, levels, placeIcon, radius, sourceText, space, type } from '@/lib/theme';
 import type { Progress, SavedPlace, Trip } from '@/lib/types';
 
 const STATUS: Record<Trip['status'], string> = {
@@ -29,6 +30,8 @@ export default function ProfileScreen() {
   const [trips, setTrips] = useState<Trip[]>([]);
   const [places, setPlaces] = useState<SavedPlace[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -39,8 +42,10 @@ export default function ProfileScreen() {
       setProgress(p);
       setTrips(t);
       setPlaces(pl);
+      setError(null);
+      setLoaded(true);
     } catch (e) {
-      Alert.alert('Erro ao carregar', (e as Error).message);
+      setError((e as Error).message);
     } finally {
       setLoading(false);
     }
@@ -109,20 +114,33 @@ export default function ProfileScreen() {
     progress?.next_level_points != null
       ? (progress.points - progress.level_floor) / (progress.next_level_points - progress.level_floor)
       : 1;
+  const firstLoad = !loaded && !error;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView
         contentContainerStyle={styles.container}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={load} />}>
-        <Text style={styles.hello}>Olá, {user?.name.split(' ')[0]}</Text>
+        refreshControl={<RefreshControl refreshing={loading && loaded} onRefresh={load} />}>
+        <Text style={type.display} accessibilityRole="header">
+          Olá, {user?.name.split(' ')[0]}
+        </Text>
+
+        {error && <Banner message={error} actionLabel="Tentar de novo" onAction={load} />}
+
+        {firstLoad && <ProfileSkeleton />}
 
         {progress && (
           <>
             <Card style={styles.levelCard}>
-              <Text style={styles.levelName}>{progress.level}</Text>
+              <View style={styles.levelRow}>
+                <Icon name="ribbon" size={18} color={colors.primarySoft} />
+                <Text style={styles.levelName}>{progress.level}</Text>
+              </View>
               <Text style={styles.points}>{progress.points} pontos</Text>
-              <View style={styles.bar}>
+              <View
+                style={styles.bar}
+                accessibilityRole="progressbar"
+                accessibilityValue={{ min: 0, max: 100, now: Math.round(Math.min(1, toNext) * 100) }}>
                 <View style={[styles.barFill, { width: `${Math.round(Math.min(1, toNext) * 100)}%` }]} />
               </View>
               <Text style={styles.mutedLight}>
@@ -133,16 +151,28 @@ export default function ProfileScreen() {
             </Card>
 
             <View style={styles.stats}>
-              <Stat value={progress.helped_drivers} label="motoristas ajudados" />
-              <Stat value={progress.streak_days} label={progress.streak_days === 1 ? 'dia seguido' : 'dias seguidos'} />
-              <Stat value={progress.contributions} label="contribuições" />
+              <Stat icon="people" value={progress.helped_drivers} label="motoristas ajudados" />
+              <Stat
+                icon="flame"
+                value={progress.streak_days}
+                label={progress.streak_days === 1 ? 'dia seguido' : 'dias seguidos'}
+              />
+              <Stat icon="chatbubbles" value={progress.contributions} label="contribuições" />
             </View>
 
-            <Text style={styles.section}>Conquistas</Text>
+            <SectionTitle icon="trophy">Conquistas</SectionTitle>
             <View style={styles.badges}>
               {progress.badges.map((b) => (
-                <View key={b.code} style={[styles.badge, b.achieved && styles.badgeDone]}>
-                  <Text style={styles.badgeIcon}>{b.achieved ? '🏅' : '🔒'}</Text>
+                <View
+                  key={b.code}
+                  style={[styles.badge, b.achieved && styles.badgeDone]}
+                  accessible
+                  accessibilityLabel={`${b.title}: ${b.description}. ${b.achieved ? 'Conquistada' : `${b.current} de ${b.target}`}`}>
+                  <Icon
+                    name={b.achieved ? 'medal' : 'lock-closed'}
+                    size={24}
+                    color={b.achieved ? colors.warning : colors.textMuted}
+                  />
                   <Text style={styles.badgeTitle}>{b.title}</Text>
                   <Text style={styles.badgeDesc}>{b.description}</Text>
                   {!b.achieved && (
@@ -156,119 +186,184 @@ export default function ProfileScreen() {
           </>
         )}
 
-        <Text style={styles.section}>Minhas viagens</Text>
-        {trips.length === 0 ? (
-          <Text style={styles.muted}>Nenhuma viagem ainda. Escolha um destino no mapa.</Text>
-        ) : (
-          trips.map((t) => (
-            <Card key={t.id} style={styles.trip}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.tripTitle} numberOfLines={1}>
-                  {t.destination_label ?? t.region_name ?? 'Destino'}
-                </Text>
-                <Text style={styles.muted}>
-                  {formatDate(t.started_at)} · {STATUS[t.status]}
-                </Text>
-                {t.shown_level && (
-                  <Text style={[styles.tripChance, { color: levels[t.shown_level].color }]}>
-                    Chance mostrada:{' '}
-                    {t.shown_index != null && t.shown_level !== 'insufficient'
-                      ? `${Math.round(t.shown_index * 100)}%`
-                      : levels[t.shown_level].short}
-                    {t.shown_source && t.shown_source !== 'none' ? ` · ${sourceText[t.shown_source]}` : ''}
-                  </Text>
-                )}
-              </View>
-              {t.found_spot != null && <Text style={styles.tripResult}>{t.found_spot ? '✅' : '❌'}</Text>}
-            </Card>
-          ))
+        {loaded && (
+          <>
+            <SectionTitle icon="car">Minhas viagens</SectionTitle>
+            {trips.length === 0 ? (
+              <EmptyState
+                icon="map-outline"
+                title="Nenhuma viagem ainda"
+                message="Escolha um destino no mapa para ver a chance de estacionar."
+              />
+            ) : (
+              trips.map((t) => (
+                <Card key={t.id} style={styles.row}>
+                  <View style={styles.flex}>
+                    <Text style={styles.rowTitle} numberOfLines={1}>
+                      {t.destination_label ?? t.region_name ?? 'Destino'}
+                    </Text>
+                    <Text style={type.caption}>
+                      {formatDate(t.started_at)} · {STATUS[t.status]}
+                    </Text>
+                    {t.shown_level && (
+                      <Text style={[styles.tripChance, { color: levels[t.shown_level].color }]}>
+                        Chance mostrada:{' '}
+                        {t.shown_index != null && t.shown_level !== 'insufficient'
+                          ? `${Math.round(t.shown_index * 100)}%`
+                          : levels[t.shown_level].short}
+                        {t.shown_source && t.shown_source !== 'none' ? ` · ${sourceText[t.shown_source]}` : ''}
+                      </Text>
+                    )}
+                  </View>
+                  {t.found_spot != null && (
+                    <Icon
+                      name={t.found_spot ? 'checkmark-circle' : 'close-circle'}
+                      size={26}
+                      color={t.found_spot ? colors.success : colors.danger}
+                    />
+                  )}
+                </Card>
+              ))
+            )}
+
+            <SectionTitle icon="star">Lugares salvos</SectionTitle>
+            {places.length === 0 ? (
+              <EmptyState
+                icon="star-outline"
+                title="Nenhum lugar salvo"
+                message="Ao escolher um destino, toque na estrela para salvar Casa, Trabalho ou outro favorito."
+              />
+            ) : (
+              places.map((p) => (
+                <Card key={p.id} style={styles.row}>
+                  <View style={styles.placeIcon}>
+                    <Icon name={placeIcon[p.kind]} size={18} color={colors.primary} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Text style={styles.rowTitle}>{p.name}</Text>
+                    {p.label && (
+                      <Text style={type.caption} numberOfLines={1}>
+                        {p.label}
+                      </Text>
+                    )}
+                  </View>
+                  <IconButton
+                    icon="trash-outline"
+                    label={`Remover ${p.name}`}
+                    size={36}
+                    floating={false}
+                    color={colors.textMuted}
+                    onPress={() => removePlace(p)}
+                  />
+                </Card>
+              ))
+            )}
+          </>
         )}
 
-        <Text style={styles.section}>Lugares salvos</Text>
-        {places.length === 0 ? (
-          <Text style={styles.muted}>Salve Casa, Trabalho e outros lugares pelo botão ☆ ao escolher um destino.</Text>
-        ) : (
-          places.map((p) => (
-            <Card key={p.id} style={styles.trip}>
-              <Text style={styles.placeIcon}>{PLACE_ICON[p.kind]}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.tripTitle}>{p.name}</Text>
-                {p.label && (
-                  <Text style={styles.muted} numberOfLines={1}>
-                    {p.label}
-                  </Text>
-                )}
-              </View>
-              <Pressable hitSlop={10} onPress={() => removePlace(p)} accessibilityLabel={`Remover ${p.name}`}>
-                <Text style={styles.remove}>✕</Text>
-              </Pressable>
-            </Card>
-          ))
-        )}
-
-        <Text style={styles.section}>Privacidade e dados</Text>
+        <SectionTitle icon="shield-checkmark">Privacidade e dados</SectionTitle>
         <Card style={styles.privacy}>
-          <Text style={styles.muted}>
+          <Text style={type.caption}>
             Suas posições exatas ficam ligadas à conta por até {policy?.retention_days ?? 90} dias; depois são
             arredondadas e anonimizadas (LGPD).
           </Text>
-          <Button title="Ver Política de Privacidade" variant="secondary" onPress={() => router.push('/privacy')} />
-          <Button title="Baixar meus dados" variant="secondary" onPress={exportData} loading={exporting} />
-          <Button title="Limpar histórico de destinos" variant="secondary" onPress={confirmClearHistory} />
-          <Button title="Excluir minha conta" variant="ghost" onPress={() => setDeleting(true)} />
+          <Button
+            title="Ver Política de Privacidade"
+            icon="document-text-outline"
+            variant="secondary"
+            onPress={() => router.push('/privacy')}
+          />
+          <Button
+            title="Baixar meus dados"
+            icon="download-outline"
+            variant="secondary"
+            onPress={exportData}
+            loading={exporting}
+          />
+          <Button
+            title="Limpar histórico de destinos"
+            icon="time-outline"
+            variant="secondary"
+            onPress={confirmClearHistory}
+          />
+          <Button title="Excluir minha conta" icon="trash-outline" variant="ghost" onPress={() => setDeleting(true)} />
         </Card>
 
-        <Button title="Sair" variant="secondary" onPress={signOut} style={{ marginTop: 16 }} />
+        <Button title="Sair" icon="log-out-outline" variant="secondary" onPress={signOut} style={styles.signOut} />
       </ScrollView>
       <DeleteAccountModal visible={deleting} onConfirm={deleteAccount} onClose={() => setDeleting(false)} />
     </SafeAreaView>
   );
 }
 
-function Stat({ value, label }: { value: number; label: string }) {
+function Stat({ icon, value, label }: { icon: 'people' | 'flame' | 'chatbubbles'; value: number; label: string }) {
   return (
     <Card style={styles.stat}>
+      <Icon name={icon} size={18} color={colors.primary} />
       <Text style={styles.statValue}>{value}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </Card>
   );
 }
 
+function ProfileSkeleton() {
+  return (
+    <View style={styles.skeleton} accessibilityRole="progressbar" accessibilityLabel="Carregando o perfil">
+      <Skeleton height={132} style={styles.skeletonCard} />
+      <View style={styles.stats}>
+        <Skeleton height={84} width="31%" style={styles.statSkeleton} />
+        <Skeleton height={84} width="31%" style={styles.statSkeleton} />
+        <Skeleton height={84} width="31%" style={styles.statSkeleton} />
+      </View>
+      <Skeleton height={20} width="40%" />
+      <Skeleton height={64} />
+      <Skeleton height={64} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 16, gap: 12, paddingBottom: 40 },
-  hello: { fontSize: 26, fontWeight: '800', color: colors.text },
-  levelCard: { gap: 6, backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
-  levelName: { fontSize: 14, color: '#BFDBFE', fontWeight: '700', textTransform: 'uppercase' },
-  points: { fontSize: 32, color: '#fff', fontWeight: '800' },
+  container: { padding: space.lg, gap: space.md, paddingBottom: space.xxl * 2 },
+  flex: { flex: 1 },
+  levelCard: { gap: space.xs + 2, backgroundColor: colors.primaryDark, borderColor: colors.primaryDark },
+  levelRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  levelName: { ...type.overline, fontSize: 14, color: colors.primarySoft },
+  points: { fontSize: 32, color: colors.textOnPrimary, fontWeight: '800' },
   bar: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
   barFill: { height: 10, borderRadius: 5, backgroundColor: '#FBBF24' },
-  muted: { fontSize: 13, color: colors.textMuted },
-  mutedLight: { fontSize: 13, color: '#BFDBFE' },
-  stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, alignItems: 'center', padding: 12 },
+  mutedLight: { fontSize: 13, color: colors.primarySoft },
+  stats: { flexDirection: 'row', gap: space.md - 2 },
+  stat: { flex: 1, alignItems: 'center', padding: space.md, gap: 2 },
   statValue: { fontSize: 24, fontWeight: '800', color: colors.text },
   statLabel: { fontSize: 11, color: colors.textMuted, textAlign: 'center' },
-  section: { fontSize: 18, fontWeight: '800', color: colors.text, marginTop: 8 },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md - 2 },
   badge: {
     width: '48%',
-    padding: 12,
+    padding: space.md,
     borderRadius: radius.md,
     backgroundColor: '#F1F5F9',
-    gap: 4,
-    opacity: 0.75,
+    gap: space.xs,
+    opacity: 0.8,
   },
   badgeDone: { backgroundColor: '#FEF3C7', opacity: 1 },
-  badgeIcon: { fontSize: 24 },
   badgeTitle: { fontSize: 14, fontWeight: '700', color: colors.text },
   badgeDesc: { fontSize: 12, color: colors.textMuted },
   badgeProgress: { fontSize: 12, fontWeight: '700', color: colors.primary },
-  trip: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
-  tripTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  rowTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   tripChance: { fontSize: 12, fontWeight: '700', marginTop: 2 },
-  tripResult: { fontSize: 22 },
-  placeIcon: { fontSize: 22 },
-  remove: { fontSize: 16, color: colors.textMuted, padding: 4 },
-  privacy: { gap: 10 },
+  placeIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  privacy: { gap: space.md - 2 },
+  signOut: { marginTop: space.lg },
+  skeleton: { gap: space.md },
+  skeletonCard: { borderRadius: radius.lg },
+  statSkeleton: { borderRadius: radius.lg },
 });

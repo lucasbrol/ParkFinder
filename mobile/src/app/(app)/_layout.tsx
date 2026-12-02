@@ -3,18 +3,22 @@
  * acima da barra de abas, então os cartões e botões do mapa nunca ficam por baixo dela.
  */
 import { Tabs } from 'expo-router/js-tabs';
-import { Image, type ColorValue, type ImageSourcePropType } from 'react-native';
+import type { ColorValue } from 'react-native';
 
 import { ConsentScreen } from '@/components/consent-screen';
+import { Icon, type IconName } from '@/components/icon';
 import { useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
 
-function icon(source: ImageSourcePropType) {
-  function TabIcon({ color, size }: { color: ColorValue; size: number }) {
-    return <Image source={source} style={{ width: size, height: size, tintColor: color }} />;
+function tabIcon(active: IconName, inactive: IconName) {
+  function TabIcon({ color, size, focused }: { color: ColorValue; size: number; focused: boolean }) {
+    return <Icon name={focused ? active : inactive} size={size} color={String(color)} />;
   }
   return TabIcon;
 }
+
+const MAP_ICON = tabIcon('map', 'map-outline');
+const PROFILE_ICON = tabIcon('person-circle', 'person-circle-outline');
 
 export default function AppTabs() {
   const { needsConsent } = useAuth();
@@ -26,16 +30,16 @@ export default function AppTabs() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: '#fff', borderTopColor: colors.border },
+        tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}>
       <Tabs.Screen
         name="map"
-        options={{ title: 'Mapa', tabBarIcon: icon(require('@/assets/images/tabIcons/home.png')) }}
+        options={{ title: 'Mapa', tabBarIcon: MAP_ICON, tabBarAccessibilityLabel: 'Mapa: chance de estacionar' }}
       />
       <Tabs.Screen
         name="profile"
-        options={{ title: 'Perfil', tabBarIcon: icon(require('@/assets/images/tabIcons/explore.png')) }}
+        options={{ title: 'Perfil', tabBarIcon: PROFILE_ICON, tabBarAccessibilityLabel: 'Perfil, pontos e privacidade' }}
       />
     </Tabs>
   );

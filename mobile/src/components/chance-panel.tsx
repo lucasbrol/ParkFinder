@@ -6,7 +6,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ChanceGauge } from '@/components/chance-gauge';
-import { colors, levels, reportKinds } from '@/lib/theme';
+import { Icon } from '@/components/icon';
+import { colors, levels, radius, reportKinds, space, type } from '@/lib/theme';
 import type { AvailabilityProperties, ReportKind } from '@/lib/types';
 
 const CONFIDENCE = { high: 'Confiança alta', medium: 'Confiança média', low: 'Confiança baixa', none: '' };
@@ -78,12 +79,16 @@ export function ChancePanel({
         </View>
       </View>
       {alerts.length > 0 && (
-        <View style={styles.alerts}>
-          <Text style={styles.alertText}>
-            {alerts
-              .map(([kind, n]) => `${reportKinds[kind].icon} ${reportKinds[kind].label}${n > 1 ? ` (${n})` : ''}`)
-              .join(' · ')}
-          </Text>
+        <View style={styles.alerts} accessibilityRole="alert">
+          {alerts.map(([kind, n]) => (
+            <View key={kind} style={styles.alertRow}>
+              <Icon name={reportKinds[kind].icon} size={16} color={colors.warningText} />
+              <Text style={styles.alertText}>
+                {reportKinds[kind].label}
+                {n > 1 ? ` (${n} avisos)` : ''}
+              </Text>
+            </View>
+          ))}
           {availability?.adjusted_by_reports && (
             <Text style={styles.alertSub}>A chance foi reduzida por causa deste reporte.</Text>
           )}
@@ -94,16 +99,17 @@ export function ChancePanel({
 }
 
 const styles = StyleSheet.create({
-  wrapper: { gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  text: { flex: 1, gap: 4 },
-  region: { fontSize: 13, color: colors.textMuted, fontWeight: '600', textTransform: 'uppercase' },
+  wrapper: { gap: space.md - 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  text: { flex: 1, gap: space.xs },
+  region: { ...type.overline, fontSize: 13 },
   level: { fontSize: 19, fontWeight: '800' },
-  detail: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
-  live: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  detail: { ...type.caption, lineHeight: 18 },
+  live: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2, marginTop: 2 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   liveText: { fontSize: 11, color: colors.textMuted },
-  alerts: { backgroundColor: '#FFFBEB', borderRadius: 10, padding: 10, gap: 2 },
-  alertText: { fontSize: 13, fontWeight: '600', color: '#92400E' },
-  alertSub: { fontSize: 12, color: '#B45309' },
+  alerts: { backgroundColor: colors.warningSoft, borderRadius: radius.sm + 2, padding: space.md - 2, gap: space.xs },
+  alertRow: { flexDirection: 'row', alignItems: 'center', gap: space.xs + 2 },
+  alertText: { fontSize: 13, fontWeight: '600', color: colors.warningText },
+  alertSub: { fontSize: 12, color: colors.warning },
 });

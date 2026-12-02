@@ -20,7 +20,7 @@ export function PrivacyPolicyText({ policy: given }: { policy?: PrivacyPolicy | 
   }, [given]);
 
   if (error && !policy) return <Text style={styles.error}>{error}</Text>;
-  if (!policy) return <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />;
+  if (!policy) return <ActivityIndicator color={colors.primary} style={styles.spinner} />;
 
   return (
     <View style={styles.container}>
@@ -36,6 +36,7 @@ export function PrivacyPolicyText({ policy: given }: { policy?: PrivacyPolicy | 
 }
 
 const styles = StyleSheet.create({
+  spinner: { marginVertical: 24 },
   container: { gap: 14 },
   version: { fontSize: 12, color: colors.textMuted },
   section: { gap: 4 },

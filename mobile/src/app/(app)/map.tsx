@@ -1,41 +1,44 @@
 /**
  * Tela principal: "Para onde você vai?"
  *
- * 1. Mapa com as regiões coloridas pela disponibilidade e todos os estacionamentos.
- * 2. O motorista escolhe o destino (busca ou toque longo no mapa) e vê a chance de estacionar.
+ * 1. Mapa com as regiões coloridas pela disponibilidade, os estacionamentos e os reportes.
+ * 2. O motorista escolhe o destino (busca, favorito, recente ou toque longo) e vê a chance.
  * 3. "Ir para lá" inicia a viagem; perto do destino (ou em "Cheguei") o app pergunta se conseguiu.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker, Polygon, UrlTile, type LongPressEvent } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChancePanel } from '@/components/chance-panel';
 import { FeedbackModal, type FeedbackMode } from '@/components/feedback-modal';
+import { Icon } from '@/components/icon';
 import { LotBadge, lotFeeText, lotName, ParkingLotRow } from '@/components/parking-lot-row';
 import { ReportCard } from '@/components/report-card';
 import { ReportModal } from '@/components/report-modal';
 import { SearchBar } from '@/components/search-bar';
-import { Button } from '@/components/ui';
+import { Banner, BottomSheet, Button, IconButton } from '@/components/ui';
 import { useCityData } from '@/hooks/use-city-data';
 import { useUserLocation } from '@/hooks/use-user-location';
 import { api } from '@/lib/api';
 import { distanceMeters, formatDistance, polygonsFromGeometry } from '@/lib/geo';
+import { haptics } from '@/lib/haptics';
 import { cancelReminder, onReminderTapped, scheduleFeedbackReminder } from '@/lib/notifications';
-import { colors, levels, radius, reportKinds, shadow } from '@/lib/theme';
+import { colors, FONT_SCALE_MAX, levels, radius, reportKinds, shadow, space, type } from '@/lib/theme';
 import type { AvailabilityProperties, Destination, ParkingLot, PlaceKind, ReportKind, Trip } from '@/lib/types';
 
 /** Distância para considerar que o motorista chegou ao destino. */
 const ARRIVAL_RADIUS_M = 150;
 /** Centro inicial (Ouro Branco-MG) até a cidade carregar da API. */
 const DEFAULT_CENTER = { latitude: -20.5208, longitude: -43.6928 };
+const LEGEND = ['high', 'medium', 'low', 'insufficient'] as const;
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const { city, regions, availability, reports, lots, error, refresh, regionAvailability, updateReport } =
     useCityData();
-  const { position, denied } = useUserLocation();
+  const { position, status: locationStatus } = useUserLocation();
 
   const [destination, setDestination] = useState<Destination | null>(null);
   /** undefined = consultando; null = destino fora das regiões. */
@@ -58,6 +61,8 @@ export default function MapScreen() {
     dayTypeLabel: availability?.day_type_label,
     hour: availability?.local_hour,
   };
+  const loadingCity = !city && !error;
+  const noLocation = locationStatus === 'denied' || locationStatus === 'unavailable';
 
   // Centraliza na cidade quando ela carrega.
   useEffect(() => {
@@ -116,6 +121,7 @@ export default function MapScreen() {
 
   async function chooseDestination(d: Destination) {
     setRegionInfo(null);
+    setSelectedReportId(null);
     setDestination(d);
     mapRef.current?.animateToRegion({ ...d, latitudeDelta: 0.012, longitudeDelta: 0.012 }, 500);
     await loadDestinationDetails(d);
@@ -123,6 +129,7 @@ export default function MapScreen() {
 
   async function onLongPress(e: LongPressEvent) {
     if (trip) return;
+    haptics.select();
     const { latitude, longitude } = e.nativeEvent.coordinate;
     chooseDestination({ latitude, longitude, label: 'Local escolhido no mapa' });
     try {
@@ -141,6 +148,7 @@ export default function MapScreen() {
 
   async function startTrip() {
     if (!destination) return;
+    haptics.tap();
     setStarting(true);
     try {
       const t = await api.startTrip(destination.latitude, destination.longitude, destination.label);
@@ -152,6 +160,7 @@ export default function MapScreen() {
       await cancelReminder(reminderId.current);
       reminderId.current = await scheduleFeedbackReminder(t.id, destination.label);
     } catch (e) {
+      haptics.error();
       Alert.alert('Não foi possível iniciar', (e as Error).message);
     } finally {
       setStarting(false);
@@ -205,6 +214,7 @@ export default function MapScreen() {
       if (!position) throw new Error('Ative a localização para contribuir.');
       await api.contribute(position.latitude, position.longitude, found, position.accuracy ?? undefined);
     }
+    haptics.success();
     refresh();
     const after = await api.progress().catch(() => null);
     return { before, after };
@@ -226,6 +236,7 @@ export default function MapScreen() {
     }
     try {
       const rep = await api.createReport(kind, position.latitude, position.longitude, note);
+      haptics.success();
       Alert.alert(
         rep.merged ? 'Já tinham avisado' : 'Obrigado pelo aviso!',
         rep.merged
@@ -234,6 +245,7 @@ export default function MapScreen() {
       );
       refresh();
     } catch (e) {
+      haptics.error();
       Alert.alert('Não foi possível reportar', (e as Error).message);
       throw e;
     }
@@ -250,6 +262,7 @@ export default function MapScreen() {
           latitude: destination.latitude,
           longitude: destination.longitude,
         });
+        haptics.success();
         Alert.alert('Salvo!', `"${place.name}" aparece ao tocar na busca.`);
       } catch (e) {
         Alert.alert('Não foi possível salvar', (e as Error).message);
@@ -264,9 +277,9 @@ export default function MapScreen() {
       }
     };
     Alert.alert('Salvar destino', destination.label, [
-      { text: '🏠 Casa', onPress: () => save('home') },
-      { text: '💼 Trabalho', onPress: () => save('work') },
-      { text: '⭐ Outro favorito', onPress: askName },
+      { text: 'Casa', onPress: () => save('home') },
+      { text: 'Trabalho', onPress: () => save('work') },
+      { text: 'Outro favorito', onPress: askName },
       { text: 'Cancelar', style: 'cancel' },
     ]);
   }
@@ -281,6 +294,7 @@ export default function MapScreen() {
     trip && position
       ? distanceMeters(position, { latitude: trip.destination_latitude, longitude: trip.destination_longitude })
       : null;
+  const idle = !destination && !trip;
 
   return (
     <View style={styles.container}>
@@ -289,13 +303,16 @@ export default function MapScreen() {
         style={StyleSheet.absoluteFill}
         initialRegion={{ ...DEFAULT_CENTER, latitudeDelta: 0.05, longitudeDelta: 0.05 }}
         mapType={Platform.OS === 'android' ? 'none' : 'standard'}
-        showsUserLocation={!denied}
+        showsUserLocation={locationStatus === 'granted'}
         showsMyLocationButton={false}
         toolbarEnabled={false}
         rotateEnabled={false}
         pitchEnabled={false}
         onLongPress={onLongPress}
-        onPress={() => setRegionInfo(null)}>
+        onPress={() => {
+          setRegionInfo(null);
+          setSelectedReportId(null);
+        }}>
         {/* Base cartográfica do OpenStreetMap (substitui o mapa do Google/Apple). */}
         <UrlTile
           urlTemplate="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -316,7 +333,12 @@ export default function MapScreen() {
               strokeColor={levels[level].color}
               strokeWidth={1.5}
               tappable
-              onPress={() => !trip && !destination && info && setRegionInfo(info)}
+              onPress={() => {
+                if (!idle || !info) return;
+                haptics.select();
+                setSelectedReportId(null);
+                setRegionInfo(info);
+              }}
             />
           ));
         })}
@@ -340,69 +362,102 @@ export default function MapScreen() {
             description={rep.note ?? undefined}
             anchor={{ x: 0.5, y: 0.5 }}
             onPress={() => {
-              if (trip || destination) return; // durante a viagem, só o balão com o título
+              if (!idle) return; // durante a viagem, só o balão com o título
+              haptics.select();
               setRegionInfo(null);
               setSelectedReportId(rep.id);
             }}>
             <View style={styles.reportPin}>
-              <Text style={styles.reportPinText}>{reportKinds[rep.kind].icon}</Text>
+              <Icon name={reportKinds[rep.kind].icon} size={16} color={colors.warningText} />
             </View>
           </Marker>
         ))}
 
-        {destination && (
-          <Marker coordinate={destination} title={destination.label} pinColor={colors.primary} />
-        )}
+        {destination && <Marker coordinate={destination} title={destination.label} pinColor={colors.primary} />}
       </MapView>
 
-      {/* Topo: busca e legenda */}
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]} pointerEvents="box-none">
+      {/* Topo: busca, legenda e avisos */}
+      <View style={[styles.top, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
         {!trip && <SearchBar cityId={city?.id} onSelect={chooseDestination} />}
-        <View style={styles.legend} pointerEvents="none">
-          {(['high', 'medium', 'low', 'insufficient'] as const).map((lv) => (
+        <View style={styles.legend} pointerEvents="none" accessible accessibilityLabel="Legenda: verde alta chance, laranja média, vermelho baixa, cinza sem dados">
+          {LEGEND.map((lv) => (
             <View key={lv} style={styles.legendItem}>
               <View style={[styles.legendSwatch, { backgroundColor: levels[lv].color }]} />
-              <Text style={styles.legendText}>{levels[lv].short}</Text>
+              <Text style={styles.legendText} maxFontSizeMultiplier={FONT_SCALE_MAX}>
+                {levels[lv].short}
+              </Text>
             </View>
           ))}
         </View>
-        {error && <Text style={styles.error}>{error}</Text>}
-        {denied && <Text style={styles.error}>Localização desativada: a detecção de chegada não vai funcionar.</Text>}
+        {loadingCity && (
+          <View style={styles.loadingPill} accessibilityRole="progressbar" accessibilityLabel="Carregando o mapa">
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={styles.loadingText} maxFontSizeMultiplier={FONT_SCALE_MAX}>
+              Carregando regiões…
+            </Text>
+          </View>
+        )}
+        {error && <Banner message={error} actionLabel="Tentar de novo" onAction={refresh} />}
+        {noLocation && (
+          <Banner
+            tone="warning"
+            icon="location"
+            message={
+              locationStatus === 'denied'
+                ? 'Sem acesso à localização: o app não detecta a chegada nem permite reportar.'
+                : 'Os Serviços de Localização estão desligados.'
+            }
+            actionLabel="Abrir Ajustes"
+            onAction={() => Linking.openSettings()}
+          />
+        )}
       </View>
 
       {/* Atribuição exigida pela licença do OpenStreetMap */}
-      <Text style={[styles.attribution, { bottom: 6 }]}>© OpenStreetMap</Text>
+      <Text style={styles.attribution} maxFontSizeMultiplier={1}>
+        © OpenStreetMap
+      </Text>
 
       {/* Botões flutuantes */}
-      {!destination && !trip && (
-        <View style={[styles.fabs, { bottom: 24 }]}>
-          {position && (
-            <Pressable style={styles.fabSmall} onPress={centerOnUser} accessibilityLabel="Centralizar em mim">
-              <Text style={styles.fabSmallText}>◎</Text>
-            </Pressable>
-          )}
+      {idle && !regionInfo && !selectedReport && (
+        <View style={styles.fabs}>
+          {position && <IconButton icon="locate" label="Centralizar no meu local" onPress={centerOnUser} />}
+          <IconButton
+            icon="warning"
+            label="Reportar algo aqui"
+            color={colors.warning}
+            onPress={() => {
+              haptics.tap();
+              setReporting(true);
+            }}
+          />
           <Pressable
-            style={styles.fabSmall}
-            onPress={() => setReporting(true)}
-            accessibilityLabel="Reportar algo aqui">
-            <Text style={styles.fabReport}>⚠️</Text>
-          </Pressable>
-          <Pressable style={styles.fab} onPress={() => setFeedbackMode('spontaneous')}>
-            <Text style={styles.fabText}>Vagas aqui agora?</Text>
+            style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
+            accessibilityRole="button"
+            accessibilityLabel="Vagas aqui agora? Informar se há vaga onde você está"
+            onPress={() => setFeedbackMode('spontaneous')}>
+            <Icon name="car" size={20} color={colors.textOnPrimary} />
+            <Text style={styles.fabText} maxFontSizeMultiplier={FONT_SCALE_MAX}>
+              Vagas aqui agora?
+            </Text>
           </Pressable>
         </View>
       )}
 
       {/* Região tocada no mapa */}
-      {regionInfo && !destination && !trip && !selectedReport && (
-        <View style={[styles.sheet, styles.regionCard]}>
+      {regionInfo && idle && !selectedReport && (
+        <BottomSheet>
+          <View style={styles.sheetHeader}>
+            <Text style={[type.overline, styles.flex]}>Região</Text>
+            <IconButton icon="close" label="Fechar" size={32} floating={false} color={colors.textMuted} onPress={() => setRegionInfo(null)} />
+          </View>
           <ChancePanel availability={regionInfo} context={chanceContext} gaugeSize={84} />
-        </View>
+        </BottomSheet>
       )}
 
       {/* Reporte tocado no mapa */}
-      {selectedReport && !destination && !trip && (
-        <View style={styles.sheet}>
+      {selectedReport && idle && (
+        <BottomSheet>
           <ReportCard
             report={selectedReport}
             onChanged={(updated) => {
@@ -412,42 +467,48 @@ export default function MapScreen() {
             }}
             onClose={() => setSelectedReportId(null)}
           />
-        </View>
+        </BottomSheet>
       )}
 
       {/* Prévia do destino */}
       {destination && !trip && (
-        <View style={styles.sheet}>
+        <BottomSheet footer={<Button title="Ir para lá" icon="navigate" onPress={startTrip} loading={starting} />}>
           <View style={styles.sheetHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.sheetKicker}>Destino</Text>
+            <View style={styles.flex}>
+              <Text style={type.overline}>Destino</Text>
               <Text style={styles.sheetTitle} numberOfLines={2}>
                 {destination.label}
               </Text>
             </View>
-            <Pressable hitSlop={12} onPress={saveFavorite} accessibilityLabel="Salvar como favorito">
-              <Text style={styles.star}>☆</Text>
-            </Pressable>
-            <Pressable hitSlop={12} onPress={clearDestination} accessibilityLabel="Fechar">
-              <Text style={styles.close}>✕</Text>
-            </Pressable>
+            <IconButton icon="star-outline" label="Salvar como favorito" size={36} floating={false} color={colors.warning} onPress={saveFavorite} />
+            <IconButton icon="close" label="Fechar destino" size={36} floating={false} color={colors.textMuted} onPress={clearDestination} />
           </View>
           {destRegionId === undefined ? (
-            <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />
+            <ActivityIndicator color={colors.primary} style={styles.spinner} accessibilityLabel="Calculando a chance" />
           ) : (
             <ChancePanel availability={destAvailability} context={chanceContext} />
           )}
           <NearbyLots lots={nearby} />
-          <Button title="Ir para lá" onPress={startTrip} loading={starting} />
-        </View>
+        </BottomSheet>
       )}
 
       {/* Viagem em andamento */}
       {trip && (
-        <View style={styles.sheet}>
+        <BottomSheet
+          footer={
+            <View style={styles.actions}>
+              <Button title="Cancelar" variant="secondary" onPress={confirmCancel} style={styles.flex} />
+              <Button
+                title={trip.status === 'arrived' ? 'Responder' : 'Cheguei'}
+                icon={trip.status === 'arrived' ? 'chatbubble-ellipses' : 'flag'}
+                onPress={trip.status === 'arrived' ? () => setFeedbackMode('trip') : markArrived}
+                style={styles.flex2}
+              />
+            </View>
+          }>
           <View style={styles.sheetHeader}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.sheetKicker}>
+            <View style={styles.flex}>
+              <Text style={type.overline}>
                 {trip.status === 'arrived' ? 'Você chegou' : 'A caminho'}
                 {distanceToDest !== null && trip.status === 'active' ? ` · faltam ${formatDistance(distanceToDest)}` : ''}
               </Text>
@@ -458,15 +519,7 @@ export default function MapScreen() {
           </View>
           <ChancePanel availability={destAvailability} context={chanceContext} gaugeSize={96} />
           <NearbyLots lots={nearby} />
-          <View style={styles.actions}>
-            <Button title="Cancelar" variant="secondary" onPress={confirmCancel} style={{ flex: 1 }} />
-            <Button
-              title={trip.status === 'arrived' ? 'Responder' : 'Cheguei'}
-              onPress={trip.status === 'arrived' ? () => setFeedbackMode('trip') : markArrived}
-              style={{ flex: 2 }}
-            />
-          </View>
-        </View>
+        </BottomSheet>
       )}
 
       <FeedbackModal
@@ -490,88 +543,79 @@ function NearbyLots({ lots }: { lots: ParkingLot[] }) {
   return (
     <View>
       <Text style={styles.sectionTitle}>Estacionamentos por perto</Text>
-      <ScrollView style={{ maxHeight: 132 }} nestedScrollEnabled>
-        {lots.slice(0, 5).map((lot) => (
-          <ParkingLotRow key={lot.id} lot={lot} />
-        ))}
-      </ScrollView>
+      {lots.slice(0, 5).map((lot) => (
+        <ParkingLotRow key={lot.id} lot={lot} />
+      ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  top: { position: 'absolute', left: 16, right: 16, top: 0, gap: 8 },
+  // overflow hidden: nada do mapa (cartões em animação) desenha por cima da barra de abas.
+  container: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
+  flex: { flex: 1 },
+  flex2: { flex: 2 },
+  top: { position: 'absolute', left: space.lg, right: space.lg, top: 0, gap: space.sm },
   legend: {
     flexDirection: 'row',
     alignSelf: 'flex-start',
-    gap: 10,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-    borderRadius: radius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    gap: space.md,
+    backgroundColor: 'rgba(255,255,255,0.94)',
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs + 2,
+    ...shadow.sm,
   },
-  legendItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  legendSwatch: { width: 10, height: 10, borderRadius: 3 },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  legendSwatch: { width: 10, height: 10, borderRadius: 5 },
   legendText: { fontSize: 11, color: colors.text, fontWeight: '600' },
-  error: {
-    backgroundColor: '#FEF2F2',
-    color: colors.danger,
-    padding: 10,
-    borderRadius: radius.sm,
-    fontSize: 13,
-    overflow: 'hidden',
+  loadingPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: space.sm,
+    backgroundColor: colors.card,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.md,
+    paddingVertical: space.xs + 2,
+    ...shadow.sm,
   },
+  loadingText: { ...type.small, color: colors.text },
   attribution: {
     position: 'absolute',
-    left: 8,
+    left: space.sm,
+    bottom: space.xs + 2,
     fontSize: 10,
     color: colors.textMuted,
     backgroundColor: 'rgba(255,255,255,0.8)',
-    paddingHorizontal: 4,
+    paddingHorizontal: space.xs,
   },
-  fabs: { position: 'absolute', right: 16, alignItems: 'flex-end', gap: 12 },
-  fab: { backgroundColor: colors.primary, borderRadius: 28, paddingHorizontal: 20, paddingVertical: 14, ...shadow },
-  fabText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  fabSmall: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#fff',
+  fabs: { position: 'absolute', right: space.lg, bottom: space.xxl, alignItems: 'flex-end', gap: space.md },
+  fab: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow,
+    gap: space.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.pill,
+    paddingHorizontal: space.xl,
+    paddingVertical: 14,
+    ...shadow.md,
   },
-  fabSmallText: { fontSize: 24, color: colors.primary },
-  fabReport: { fontSize: 22 },
+  fabPressed: { opacity: 0.9, transform: [{ scale: 0.97 }] },
+  fabText: { color: colors.textOnPrimary, fontWeight: '700', fontSize: 15 },
   reportPin: {
     width: 30,
     height: 30,
     borderRadius: 15,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: colors.warningSoft,
     borderWidth: 2,
     borderColor: colors.warning,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  reportPinText: { fontSize: 15 },
-  star: { fontSize: 22, color: colors.warning, marginRight: 8 },
-  sheet: {
-    position: 'absolute',
-    left: 12,
-    right: 12,
-    bottom: 12,
-    backgroundColor: '#fff',
-    borderRadius: radius.lg,
-    padding: 18,
-    gap: 14,
-    ...shadow,
-  },
-  regionCard: { paddingVertical: 14 },
-  sheetHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  sheetKicker: { fontSize: 12, color: colors.textMuted, fontWeight: '700', textTransform: 'uppercase' },
-  sheetTitle: { fontSize: 18, fontWeight: '700', color: colors.text },
-  close: { fontSize: 18, color: colors.textMuted },
-  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.textMuted, marginBottom: 2 },
-  actions: { flexDirection: 'row', gap: 10 },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  sheetTitle: { ...type.heading, marginTop: 2 },
+  spinner: { marginVertical: space.xxl },
+  sectionTitle: { ...type.caption, fontWeight: '700', marginBottom: 2 },
+  actions: { flexDirection: 'row', gap: space.md - 2 },
 });

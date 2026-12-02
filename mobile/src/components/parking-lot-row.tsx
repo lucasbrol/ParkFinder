@@ -33,7 +33,7 @@ export function ParkingLotRow({ lot }: { lot: ParkingLot }) {
   return (
     <View style={styles.row}>
       <LotBadge lot={lot} />
-      <View style={{ flex: 1 }}>
+      <View style={styles.flex}>
         <Text style={styles.name} numberOfLines={1}>
           {lotName(lot)}
         </Text>
@@ -48,6 +48,7 @@ export function ParkingLotRow({ lot }: { lot: ParkingLot }) {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   badge: { alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#fff' },
   badgeText: { color: '#fff', fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6 },

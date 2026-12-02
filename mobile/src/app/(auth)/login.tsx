@@ -3,10 +3,11 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/icon';
 import { Button, Field } from '@/components/ui';
 import { API_URL } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors } from '@/lib/theme';
+import { colors, shadow, space, type } from '@/lib/theme';
 
 export default function LoginScreen() {
   const { signIn } = useAuth();
@@ -28,13 +29,18 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.brand}>
-            <View style={styles.logo}>
-              <Text style={styles.logoText}>P</Text>
+            <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Icon name="car-sport" size={40} color={colors.textOnPrimary} />
+              <View style={styles.logoPin}>
+                <Icon name="location" size={18} color={colors.primary} />
+              </View>
             </View>
-            <Text style={styles.title}>ParkFinder</Text>
+            <Text style={type.display} accessibilityRole="header">
+              ParkFinder
+            </Text>
             <Text style={styles.subtitle}>Saiba a chance de estacionar antes de sair de casa.</Text>
           </View>
 
@@ -55,7 +61,7 @@ export default function LoginScreen() {
             autoComplete="password"
             onSubmitEditing={submit}
           />
-          <Button title="Entrar" onPress={submit} loading={busy} />
+          <Button title="Entrar" icon="log-in-outline" onPress={submit} loading={busy} />
 
           <Button title="Criar conta" variant="ghost" onPress={() => router.push('/register')} />
           <Text style={styles.server}>Servidor: {API_URL}</Text>
@@ -67,18 +73,30 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
-  container: { padding: 24, gap: 16, flexGrow: 1, justifyContent: 'center' },
-  brand: { alignItems: 'center', gap: 8, marginBottom: 16 },
+  flex: { flex: 1 },
+  container: { padding: space.xxl, gap: space.lg, flexGrow: 1, justifyContent: 'center' },
+  brand: { alignItems: 'center', gap: space.sm, marginBottom: space.lg },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 20,
+    width: 80,
+    height: 80,
+    borderRadius: 24,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
+    ...shadow.md,
   },
-  logoText: { color: '#fff', fontSize: 40, fontWeight: '800' },
-  title: { fontSize: 30, fontWeight: '800', color: colors.text },
-  subtitle: { fontSize: 15, color: colors.textMuted, textAlign: 'center' },
-  server: { fontSize: 11, color: colors.textMuted, textAlign: 'center', marginTop: 8 },
+  logoPin: {
+    position: 'absolute',
+    right: -6,
+    top: -6,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.sm,
+  },
+  subtitle: { ...type.bodyMuted, textAlign: 'center' },
+  server: { fontSize: 11, color: colors.textMuted, textAlign: 'center', marginTop: space.sm },
 });
