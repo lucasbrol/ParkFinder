@@ -25,7 +25,9 @@ async def run(email: str, name: str) -> None:
             print(f"Usuário {email} promovido a administrador.")
         else:
             password = os.environ.get("PARKFINDER_ADMIN_PASSWORD") or getpass.getpass("Senha: ")
-            await register_user(session, UserCreate(name=name, email=email, password=password), UserRole.ADMIN)
+            await register_user(
+                session, UserCreate(name=name, email=email, password=password), UserRole.ADMIN, require_consent=False
+            )
             print(f"Administrador {email} criado.")
     await engine.dispose()
 

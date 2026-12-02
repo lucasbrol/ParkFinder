@@ -53,6 +53,10 @@ def classification_params(
     min_contributions: int | None = Query(None, ge=1, le=1000, description="Sobrescreve o mínimo de contribuições (calibração)"),
     high_threshold: float | None = Query(None, ge=0, le=1, description="Sobrescreve o limiar de alta disponibilidade"),
     medium_threshold: float | None = Query(None, ge=0, le=1, description="Sobrescreve o limiar de média disponibilidade"),
+    model: str | None = Query(
+        None, pattern="^(baseline|cascade)$",
+        description="baseline = modelo do TCC I; cascade = com mitigação do cold start (padrão do .env)",
+    ),
 ) -> ClassificationParams:
     """Parâmetros do modelo de classificação (Seção 4.6). Sem sobrescrita, usa os do .env."""
     try:
@@ -61,6 +65,7 @@ def classification_params(
             min_contributions=min_contributions,
             high_threshold=high_threshold,
             medium_threshold=medium_threshold,
+            model=model,
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

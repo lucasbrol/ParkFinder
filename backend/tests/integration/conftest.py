@@ -20,6 +20,7 @@ from alembic.config import Config
 from app.core import security
 from app.db.session import get_session
 from app.main import app
+from app.services import availability_service
 
 TEST_DATABASE_URL = os.getenv("TEST_DATABASE_URL")
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -57,8 +58,10 @@ async def engine(migrated_db):
     eng = create_async_engine(TEST_DATABASE_URL, poolclass=NullPool)
     async with eng.begin() as conn:
         await conn.execute(text(
-            "TRUNCATE users, cities, regions, parking_records, predictions, statistics, trips, parking_lots RESTART IDENTITY CASCADE"
+            "TRUNCATE users, cities, regions, parking_records, predictions, statistics, trips, parking_lots, "
+            "saved_places, special_days, reports, report_votes RESTART IDENTITY CASCADE"
         ))
+    availability_service.clear_history_cache()  # os ids recomeçam do 1 a cada teste
     yield eng
     await eng.dispose()
 
@@ -66,6 +69,9 @@ async def engine(migrated_db):
 @pytest_asyncio.fixture
 async def client(engine, monkeypatch):
     monkeypatch.setattr(security.settings, "BCRYPT_ROUNDS", 4)
+    monkeypatch.setattr(security.settings, "WEATHER_ENABLED", False)  # sem rede nos testes
+    # Os testes da Seção 4.6 verificam a fórmula original; os da cascata pedem model=cascade.
+    monkeypatch.setattr(security.settings, "AVAILABILITY_MODEL", "baseline")
     maker = async_sessionmaker(engine, expire_on_commit=False)
 
     async def _session_override():
@@ -89,7 +95,10 @@ async def db(engine):
 
 
 async def make_user(client: AsyncClient, email: str, *, password: str = "senha-forte-123") -> dict:
-    r = await client.post("/api/v1/auth/register", json={"name": "Teste", "email": email, "password": password})
+    r = await client.post(
+        "/api/v1/auth/register",
+        json={"name": "Teste", "email": email, "password": password, "accept_privacy": True},
+    )
     assert r.status_code == 201, r.text
     r = await client.post("/api/v1/auth/login", data={"username": email, "password": password})
     assert r.status_code == 200, r.text

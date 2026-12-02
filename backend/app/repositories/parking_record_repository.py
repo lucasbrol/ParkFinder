@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.parking_record import ParkingRecord
 from app.models.region import Region
 from app.repositories.region_repository import _point
+from app.services.weather import Weather
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,7 @@ class ParkingRecordRepository:
         accuracy_m: float | None,
         origin: str = "spontaneous",
         recorded_at: datetime | None = None,
+        weather: Weather | None = None,
     ) -> tuple[int, datetime]:
         values = {
             "user_id": user_id,
@@ -41,6 +43,12 @@ class ParkingRecordRepository:
             "accuracy_m": accuracy_m,
             "origin": origin,
         }
+        if weather is not None:
+            values.update(
+                weather_code=weather.weather_code,
+                temperature_c=weather.temperature_c,
+                precipitation_mm=weather.precipitation_mm,
+            )
         if recorded_at is not None:  # ex.: feedback de viagem datado na chegada
             values["recorded_at"] = recorded_at
         stmt = insert(ParkingRecord).values(**values).returning(ParkingRecord.id, ParkingRecord.recorded_at)
@@ -123,6 +131,52 @@ class ParkingRecordRepository:
         ).group_by(latest.c.region_id)
         rows = (await self.session.execute(stmt)).all()
         return {r.region_id: VoteCount(r.found, r.not_found) for r in rows}
+
+    async def latest_votes(
+        self,
+        *,
+        since: datetime,
+        until: datetime,
+        city_id: int | None = None,
+        region_ids: list[int] | None = None,
+    ) -> list[tuple[int, int, bool, datetime]]:
+        """(region_id, votante, found_spot, recorded_at): o voto mais recente de cada
+        pessoa em cada região no intervalo (since, until]. Usado pela estimativa em cascata,
+        que precisa da hora de cada voto para o peso pelo tempo."""
+        voter = func.coalesce(ParkingRecord.user_id, -ParkingRecord.id)
+        stmt = (
+            select(ParkingRecord.region_id, voter.label("voter"), ParkingRecord.found_spot, ParkingRecord.recorded_at)
+            .join(Region, Region.id == ParkingRecord.region_id)
+            .where(ParkingRecord.recorded_at > since, ParkingRecord.recorded_at <= until)
+            .ext(distinct_on(ParkingRecord.region_id, voter))
+            .order_by(ParkingRecord.region_id, voter, ParkingRecord.recorded_at.desc(), ParkingRecord.id.desc())
+        )
+        if city_id is not None:
+            stmt = stmt.where(Region.city_id == city_id)
+        if region_ids is not None:
+            stmt = stmt.where(ParkingRecord.region_id.in_(region_ids))
+        return [tuple(r) for r in (await self.session.execute(stmt)).all()]
+
+    async def history_votes(
+        self, *, city_id: int, since: datetime, until: datetime, local_hours: list[int], tz: str
+    ) -> list[tuple[int, int, bool, datetime]]:
+        """Contribuições antigas da cidade nas horas locais pedidas (ex.: 17, 18 e 19 h).
+
+        A seleção por tipo de dia e a deduplicação por pessoa e dia ficam no serviço,
+        porque dependem do calendário (feriados e férias)."""
+        voter = func.coalesce(ParkingRecord.user_id, -ParkingRecord.id)
+        local_hour = func.extract("hour", func.timezone(tz, ParkingRecord.recorded_at))
+        stmt = (
+            select(ParkingRecord.region_id, voter.label("voter"), ParkingRecord.found_spot, ParkingRecord.recorded_at)
+            .join(Region, Region.id == ParkingRecord.region_id)
+            .where(
+                Region.city_id == city_id,
+                ParkingRecord.recorded_at > since,
+                ParkingRecord.recorded_at <= until,
+                local_hour.in_(local_hours),
+            )
+        )
+        return [tuple(r) for r in (await self.session.execute(stmt)).all()]
 
     async def city_summary(self, *, city_id: int, since_24h: datetime) -> tuple[int, int]:
         """(registros nas últimas 24 h, contribuintes distintos) da cidade."""

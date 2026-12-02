@@ -9,10 +9,11 @@ import math
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import func
+from sqlalchemy import func, insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
+from app.models.prediction import Prediction
 from app.models.trip import TripStatus
 from app.models.user import User
 from app.repositories.city_repository import CityRepository
@@ -21,9 +22,12 @@ from app.repositories.parking_record_repository import ParkingRecordRepository
 from app.repositories.region_repository import RegionRepository
 from app.repositories.trip_repository import OPEN_STATUSES, TripRepository
 from app.schemas.trip import TripArrival, TripCreate, TripFeedback, TripOut, TripStartOut
-from app.services import availability_service
+from app.services import availability_service, record_service
 from app.services.classification import ClassificationParams
 from app.services.errors import ConflictError, NotFoundError
+
+# Confiança registrada na entidade Prediction (0 a 1).
+CONFIDENCE_SCORE = {"high": 0.9, "medium": 0.6, "low": 0.3, "none": 0.0}
 
 
 def distance_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -56,7 +60,7 @@ async def start_trip(session: AsyncSession, user: User, data: TripCreate) -> Tri
     await trips.cancel_open(user.id)  # só uma viagem em andamento por usuário
 
     region = await RegionRepository(session).find_containing(latitude=data.latitude, longitude=data.longitude)
-    availability = None
+    availability = collection = None
     if region is not None:
         collection = await availability_service.city_availability(
             session, region.city_id, ClassificationParams.from_settings(), region_id=region.id
@@ -74,6 +78,25 @@ async def start_trip(session: AsyncSession, user: User, data: TripCreate) -> Tri
         shown_index=props.availability_index if props else None,
         shown_total=props.total if props else None,
     )
+    if props is not None:
+        await trips.update(
+            trip_id,
+            shown_source=props.source,
+            baseline_level=props.baseline_level.value if props.baseline_level else None,
+            baseline_index=props.baseline_index,
+        )
+        # Entidade Prediction: o que foi estimado, de onde veio e por qual modelo.
+        await session.execute(
+            insert(Prediction).values(
+                region_id=region.id,
+                trip_id=trip_id,
+                availability_level=props.level.value,
+                availability_index=props.availability_index,
+                source=props.source,
+                confidence=CONFIDENCE_SCORE.get(props.confidence, 0.0),
+                model_version=f"{collection.model}-v1",
+            )
+        )
     lots = await ParkingLotRepository(session).nearby(
         latitude=data.latitude,
         longitude=data.longitude,
@@ -114,6 +137,7 @@ async def give_feedback(session: AsyncSession, user: User, trip_id: int, data: T
             lat, lon = data.latitude, data.longitude
 
     region = await RegionRepository(session).find_containing(latitude=lat, longitude=lon)
+    weather = await record_service.city_weather(session, region)
     # Quando: a chegada, se registrada; senão, agora (servidor).
     record_id, recorded_at = await ParkingRecordRepository(session).create(
         user_id=user.id,
@@ -124,6 +148,7 @@ async def give_feedback(session: AsyncSession, user: User, trip_id: int, data: T
         accuracy_m=data.accuracy_m,
         origin="trip",
         recorded_at=row["arrived_at"],
+        weather=weather,
     )
     if region is not None:
         await CityRepository(session).increment_statistics(region.city_id, recorded_at)

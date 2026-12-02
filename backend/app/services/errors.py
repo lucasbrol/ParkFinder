@@ -20,3 +20,11 @@ class ConflictError(DomainError):
 
 class AuthenticationError(DomainError):
     status_code = 401
+
+
+class ForbiddenError(DomainError):
+    status_code = 403
+
+
+class ConsentRequiredError(DomainError):
+    status_code = 422

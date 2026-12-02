@@ -39,6 +39,31 @@ class Settings(BaseSettings):
     NOMINATIM_USER_AGENT: str = "ParkFinder-TCC/0.3"
     GEOCODE_CACHE_SIZE: int = 500
 
+    # Mitigação do cold start (docs/FONTES.md, seção 3.5). "baseline" = só o modelo
+    # do TCC I; "cascade" = zona -> bairro -> histórico, com peso pelo tempo.
+    AVAILABILITY_MODEL: str = "cascade"
+    DECAY_HALF_LIFE_MINUTES: float = 30.0
+    HISTORY_WEEKS: int = 8
+    HISTORY_HOUR_SPAN: int = 1
+    HISTORY_MIN_CONTRIBUTIONS: int = 8
+    PRIOR_STRENGTH: float = 2.0
+    HISTORY_CACHE_SECONDS: int = 600
+    # Reporte de evento ou feira na região: reduz a chance (hipótese a medir pelo Brier).
+    REPORT_EVENT_FACTOR: float = 0.8
+
+    # Clima (Open-Meteo, sem chave): só registrado em cada contribuição.
+    WEATHER_ENABLED: bool = True
+    OPEN_METEO_URL: str = "https://api.open-meteo.com/v1/forecast"
+    WEATHER_CACHE_MINUTES: int = 15
+
+    # LGPD (Lei 13.709/2018).
+    PRIVACY_POLICY_VERSION: str = "2026-12-01"
+    PRIVACY_CONTACT: str = "o responsável pelo projeto ParkFinder (UFV – Campus Rio Paranaíba)"
+    RETENTION_DAYS: int = 90
+    # Grade do arredondamento após o prazo: 0,001° ~ 110 m.
+    RETENTION_GRID_DEGREES: float = 0.001
+    RETENTION_JOB_ENABLED: bool = True
+
     CORS_ORIGINS: list[str] = ["*"]
 
 

@@ -2,7 +2,7 @@
 import json
 from typing import Any
 
-from sqlalchemy import func, insert, select
+from sqlalchemy import func, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.region import Region
@@ -11,6 +11,10 @@ from app.models.region import Region
 def _point(longitude: float, latitude: float):
     """Ponto WGS84. Atenção: PostGIS usa a ordem (longitude, latitude)."""
     return func.ST_SetSRID(func.ST_MakePoint(longitude, latitude), 4326)
+
+
+def _geom(geometry: dict[str, Any]):
+    return func.ST_Multi(func.ST_SetSRID(func.ST_GeomFromGeoJSON(json.dumps(geometry)), 4326))
 
 
 class RegionRepository:
@@ -43,16 +47,29 @@ class RegionRepository:
         return [(region, json.loads(geojson)) for region, geojson in rows]
 
     async def create(
-        self, *, city_id: int, name: str, geometry: dict[str, Any], source: str | None = None
+        self,
+        *,
+        city_id: int,
+        name: str,
+        geometry: dict[str, Any],
+        source: str | None = None,
+        kind: str | None = None,
+        parent_id: int | None = None,
     ) -> Region:
-        geom = func.ST_Multi(func.ST_SetSRID(func.ST_GeomFromGeoJSON(json.dumps(geometry)), 4326))
         stmt = (
             insert(Region)
-            .values(city_id=city_id, name=name, source=source, geometry=geom)
+            .values(city_id=city_id, name=name, source=source, geometry=_geom(geometry), kind=kind,
+                    parent_id=parent_id)
             .returning(Region.id)
         )
         region_id = await self.session.scalar(stmt)
         return await self.session.get(Region, region_id)
+
+    async def update(self, region_id: int, **values: Any) -> None:
+        """Atualiza a região mantendo o id (o histórico de contribuições continua ligado a ela)."""
+        if "geometry" in values:
+            values["geometry"] = _geom(values["geometry"])
+        await self.session.execute(update(Region).where(Region.id == region_id).values(**values))
 
     async def delete(self, region: Region) -> None:
         await self.session.delete(region)

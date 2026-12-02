@@ -25,4 +25,8 @@ class Region(Base):
     geometry = mapped_column(
         Geometry("MULTIPOLYGON", srid=4326, spatial_index=False), nullable=False, deferred=True
     )
+    # "bairro" ou "polo". Um polo pertence a um bairro (parent_id): quando o polo tem
+    # poucos dados, a estimativa usa o bairro inteiro (mitigação do cold start).
+    kind: Mapped[str | None] = mapped_column(String(20))
+    parent_id: Mapped[int | None] = mapped_column(ForeignKey("regions.id", ondelete="SET NULL"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

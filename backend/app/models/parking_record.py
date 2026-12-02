@@ -36,3 +36,11 @@ class ParkingRecord(Base):
     recorded_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), index=True
     )
+    # Clima no momento do registro (Open-Meteo). Só registrado, ainda não entra no
+    # cálculo: base para modelos preditivos futuros (Seção 4.13 do TCC I).
+    weather_code: Mapped[int | None]
+    temperature_c: Mapped[float | None]
+    precipitation_mm: Mapped[float | None]
+    # Retenção (LGPD): passado o prazo, a posição é arredondada (~100 m) e o vínculo
+    # com o usuário é removido. Marca quando isso aconteceu.
+    anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

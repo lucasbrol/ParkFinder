@@ -30,7 +30,10 @@ async def test_cadastro_login_e_perfil(client):
 
 async def test_email_duplicado(client):
     await make_user(client, "dup@teste.com")
-    r = await client.post(f"{API}/auth/register", json={"name": "Outro", "email": "DUP@teste.com", "password": "12345678"})
+    r = await client.post(
+        f"{API}/auth/register",
+        json={"name": "Outro", "email": "DUP@teste.com", "password": "12345678", "accept_privacy": True},
+    )
     assert r.status_code == 409
 
 

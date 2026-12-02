@@ -9,6 +9,8 @@ class RegionCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
     source: str | None = Field(None, max_length=255)
     geometry: dict[str, Any] = Field(..., description="GeoJSON Polygon ou MultiPolygon em WGS84")
+    kind: Literal["bairro", "polo"] | None = None
+    parent_id: int | None = Field(None, description="Bairro ao qual o polo pertence")
 
     @field_validator("geometry")
     @classmethod
@@ -34,6 +36,8 @@ class RegionOut(BaseModel):
     city_id: int
     name: str
     source: str | None
+    kind: str | None = None
+    parent_id: int | None = None
 
 
 class RegionProperties(RegionOut):

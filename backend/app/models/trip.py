@@ -35,9 +35,15 @@ class Trip(Base):
     shown_level: Mapped[str | None] = mapped_column(String(20))
     shown_index: Mapped[float | None]
     shown_total: Mapped[int | None]
+    # De onde veio a chance mostrada (live_zone, live_area, history, none) e o que o
+    # modelo original do TCC I (linha de base) teria mostrado, para comparar os dois.
+    shown_source: Mapped[str | None] = mapped_column(String(20))
+    baseline_level: Mapped[str | None] = mapped_column(String(20))
+    baseline_index: Mapped[float | None]
 
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
     arrived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     feedback_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     found_spot: Mapped[bool | None]
     record_id: Mapped[int | None] = mapped_column(ForeignKey("parking_records.id", ondelete="SET NULL"))
+    anonymized_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

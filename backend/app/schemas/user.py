@@ -11,6 +11,8 @@ class UserCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(..., min_length=8)
+    # Consentimento explícito (LGPD, art. 8º). O cadastro público exige True.
+    accept_privacy: bool = Field(False, description="Li e aceito a Política de Privacidade")
 
     @field_validator("name")
     @classmethod
@@ -37,11 +39,21 @@ class UserOut(BaseModel):
     role: UserRole
     is_active: bool
     created_at: datetime
+    privacy_policy_version: str | None = None
+    privacy_accepted_at: datetime | None = None
 
 
 class UserAdminUpdate(BaseModel):
     role: UserRole | None = None
     is_active: bool | None = None
+
+
+class ConsentIn(BaseModel):
+    version: str = Field(..., max_length=20, description="Versão da política que o usuário leu e aceitou")
+
+
+class PasswordConfirm(BaseModel):
+    password: str = Field(..., min_length=1, max_length=200)
 
 
 class Token(BaseModel):

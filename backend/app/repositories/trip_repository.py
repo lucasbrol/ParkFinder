@@ -31,6 +31,7 @@ class TripRepository:
                 Trip.shown_level,
                 Trip.shown_index,
                 Trip.shown_total,
+                Trip.shown_source,
                 Trip.started_at,
                 Trip.arrived_at,
                 Trip.feedback_at,

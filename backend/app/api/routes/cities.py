@@ -82,9 +82,15 @@ async def list_regions(city_id: int, session: SessionDep):
 @router.post("/{city_id}/regions", response_model=RegionOut, status_code=status.HTTP_201_CREATED)
 async def create_region(city_id: int, data: RegionCreate, _: AdminUser, session: SessionDep):
     await _get_city_or_404(session, city_id)
+    repo = RegionRepository(session)
+    if data.parent_id is not None:
+        parent = await repo.get(data.parent_id)
+        if parent is None or parent.city_id != city_id:
+            raise NotFoundError("bairro (parent_id) não encontrado nesta cidade")
     try:
-        region = await RegionRepository(session).create(
-            city_id=city_id, name=data.name, geometry=data.geometry, source=data.source
+        region = await repo.create(
+            city_id=city_id, name=data.name, geometry=data.geometry, source=data.source,
+            kind=data.kind, parent_id=data.parent_id,
         )
         await session.commit()
     except IntegrityError:

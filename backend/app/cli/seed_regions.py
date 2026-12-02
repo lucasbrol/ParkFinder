@@ -73,20 +73,39 @@ async def seed(args: argparse.Namespace) -> None:
                     del existing[name]
                     print(f"  - {name} (removida)")
             await session.flush()
+        ids: dict[str, int] = {name: r.id for name, r in existing.items()}
         for feature in features:
-            name = _region_name(feature["properties"])
+            props = feature["properties"]
+            name = _region_name(props)
+            kind = props.get("tipo") if props.get("tipo") in ("bairro", "polo") else None
             if name in existing:
                 if not args.replace:
                     print(f"  = {name} (já existe, mantida)")
                     continue
-                await regions.delete(existing[name])
-                await session.flush()
-            await regions.create(
-                city_id=city.id, name=name, geometry=feature["geometry"],
-                source=_source(feature["properties"]),
+                # Atualiza no lugar: o id não muda e o histórico de contribuições continua ligado.
+                await regions.update(
+                    existing[name].id, geometry=feature["geometry"], source=_source(props), kind=kind
+                )
+                print(f"  ~ {name} (atualizada)")
+                continue
+            region = await regions.create(
+                city_id=city.id, name=name, geometry=feature["geometry"], source=_source(props), kind=kind
             )
+            ids[name] = region.id
             print(f"  + {name}")
+
+        # Liga cada polo ao seu bairro (propriedade "bairro"), para a estimativa por bairro.
+        linked = 0
+        for feature in features:
+            props = feature["properties"]
+            name = _region_name(props)
+            parent = props.get("bairro") if props.get("tipo") == "polo" else None
+            parent_id = ids.get(parent) if parent and parent != name else None
+            if name in ids and (args.replace or name not in existing):
+                await regions.update(ids[name], parent_id=parent_id)
+                linked += parent_id is not None
         await session.commit()
+        print(f"{linked} polo(s) ligados ao bairro.")
     await engine.dispose()
 
 

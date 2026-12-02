@@ -27,6 +27,27 @@ class LevelOutcome(BaseModel):
     success_rate: float | None
 
 
+class SourceOutcome(BaseModel):
+    """Desempenho por origem da estimativa (agora na zona, no bairro, histórico)."""
+
+    source: str
+    trips_with_feedback: int
+    success_rate: float | None
+    brier_score: float | None
+    brier_trips: int
+
+
+class ModelComparison(BaseModel):
+    """Modelo mostrado (cascata) x linha de base do TCC I, nas MESMAS viagens:
+    só entram viagens em que os dois modelos tinham uma porcentagem."""
+
+    paired_trips: int
+    brier_shown: float | None
+    brier_baseline: float | None
+    # Viagens em que só a cascata tinha porcentagem (a linha de base mostraria "poucos dados").
+    covered_only_by_shown: int
+
+
 class PredictionEvaluation(BaseModel):
     city_id: int
     since: datetime | None
@@ -39,6 +60,8 @@ class PredictionEvaluation(BaseModel):
     brier_score: float | None
     brier_trips: int
     by_level: list[LevelOutcome]
+    by_source: list[SourceOutcome] = []
+    comparison: ModelComparison | None = None
 
 
 async def evaluate(
@@ -95,8 +118,51 @@ async def evaluate(
         )
     ).all()
 
+    source_rows = (
+        await session.execute(
+            select(
+                trips.c.shown_source,
+                func.count(),
+                func.avg(found),
+                func.avg(func.power(trips.c.shown_index - found, 2)).filter(with_probability),
+                func.count().filter(with_probability),
+            )
+            .where(completed)
+            .group_by(trips.c.shown_source)
+            .order_by(trips.c.shown_source)
+        )
+    ).all()
+
+    baseline_ok = trips.c.baseline_index.is_not(None) & (
+        trips.c.baseline_level != AvailabilityLevel.INSUFFICIENT.value
+    )
+    paired = with_probability & baseline_ok
+    paired_n, brier_shown, brier_base, only_shown = (
+        await session.execute(
+            select(
+                func.count().filter(paired),
+                func.avg(func.power(trips.c.shown_index - found, 2)).filter(paired),
+                func.avg(func.power(trips.c.baseline_index - found, 2)).filter(paired),
+                func.count().filter(with_probability & ~baseline_ok),
+            )
+        )
+    ).one()
+
     eligible = total - cancelled
     return PredictionEvaluation(
+        by_source=[
+            SourceOutcome(
+                source=src or "unknown", trips_with_feedback=n, success_rate=float(rate) if rate is not None else None,
+                brier_score=float(b) if b is not None else None, brier_trips=bn,
+            )
+            for src, n, rate, b, bn in source_rows
+        ],
+        comparison=ModelComparison(
+            paired_trips=paired_n,
+            brier_shown=float(brier_shown) if brier_shown is not None else None,
+            brier_baseline=float(brier_base) if brier_base is not None else None,
+            covered_only_by_shown=only_shown,
+        ),
         city_id=city_id,
         since=since,
         until=until,

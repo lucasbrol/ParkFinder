@@ -30,8 +30,12 @@ class ClassificationParams:
     min_contributions: int
     high_threshold: float
     medium_threshold: float
+    # "baseline" = só a Seção 4.6 do TCC I; "cascade" = com a mitigação do cold start.
+    model: str = "baseline"
 
     def __post_init__(self) -> None:
+        if self.model not in ("baseline", "cascade"):
+            raise ValueError("model deve ser 'baseline' ou 'cascade'")
         if self.window_minutes <= 0:
             raise ValueError("window_minutes deve ser positivo")
         if self.min_contributions < 1:
@@ -40,12 +44,13 @@ class ClassificationParams:
             raise ValueError("exige 0 <= medium_threshold <= high_threshold <= 1")
 
     @classmethod
-    def from_settings(cls, **overrides: int | float | None) -> ClassificationParams:
+    def from_settings(cls, **overrides: int | float | str | None) -> ClassificationParams:
         values = {
             "window_minutes": settings.AVAILABILITY_WINDOW_MINUTES,
             "min_contributions": settings.AVAILABILITY_MIN_CONTRIBUTIONS,
             "high_threshold": settings.AVAILABILITY_HIGH_THRESHOLD,
             "medium_threshold": settings.AVAILABILITY_MEDIUM_THRESHOLD,
+            "model": settings.AVAILABILITY_MODEL,
         }
         values.update({k: v for k, v in overrides.items() if v is not None})
         return cls(**values)

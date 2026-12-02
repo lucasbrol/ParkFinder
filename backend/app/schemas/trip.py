@@ -36,6 +36,7 @@ class TripOut(BaseModel):
     shown_level: str | None
     shown_index: float | None
     shown_total: int | None
+    shown_source: str | None = None
     started_at: datetime
     arrived_at: datetime | None
     feedback_at: datetime | None

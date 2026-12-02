@@ -1,0 +1,6 @@
+# Feriados municipais e férias escolares de Ouro Branco-MG.
+# Os feriados NACIONAIS são calculados pelo sistema: não cadastre aqui.
+# tipo: feriado | ferias    datas: AAAA-MM-DD    fim é opcional (um dia só)
+# Preencha com fontes oficiais (lei municipal e calendário escolar) e registre-as em docs/FONTES.md.
+# Carga: docker compose exec backend python -m app.cli.seed_calendar /data/calendario/ouro_branco.csv --city "Ouro Branco" --state MG
+tipo,nome,inicio,fim

@@ -54,8 +54,23 @@ app/
 | POST/PATCH/DELETE | `/cities…` · `/cities/{id}/regions` · `/regions/{id}` | admin | Gerenciar cidades monitoradas |
 | GET | `/parking-records` | admin | Visualizar registros |
 | GET | `/cities/{id}/statistics` | admin | Visualizar estatísticas |
+| GET | `/legal/privacy` | público | Política de Privacidade vigente (versionada) |
+| POST | `/users/me/consent` | usuário | Aceitar a versão atual da política |
+| GET | `/users/me/export` | usuário | Baixar todos os meus dados (LGPD, art. 18) |
+| DELETE | `/users/me` | usuário | Excluir a conta (pede a senha; contribuições ficam anônimas) |
+| GET/POST/DELETE | `/users/me/places` · `/users/me/places/{id}` | usuário | Favoritos (Casa, Trabalho, outros) |
+| GET/DELETE | `/users/me/recent-destinations` | usuário | Destinos recentes / limpar histórico |
+| POST | `/reports` · `/reports/{id}/vote` | usuário | Reportar algo / "ainda está aí?" |
+| GET · DELETE | `/cities/{id}/reports` · `/reports/{id}` | usuário | Reportes ativos / encerrar o próprio |
+| GET · POST · DELETE | `/cities/{id}/special-days` · `/special-days/{id}` | público · admin | Feriados municipais e férias escolares |
 
-`/availability` aceita `window_minutes`, `min_contributions`, `high_threshold` e `medium_threshold` para a **calibração** (Seção 4.12). Também aceita `as_of`, que reconstrói a classificação de um instante passado e serve para comparar com as observações presenciais.
+`/availability` aceita `window_minutes`, `min_contributions`, `high_threshold` e `medium_threshold` para a **calibração** (Seção 4.12). Também aceita `as_of`, que reconstrói a classificação de um instante passado e serve para comparar com as observações presenciais. `model=baseline` usa só o modelo do TCC I; `model=cascade` (padrão, `AVAILABILITY_MODEL`) usa a mitigação do cold start.
+
+### Mitigação do cold start (`model=cascade`)
+Agora na zona → agora no bairro (polo + bairro) → histórico das últimas 8 semanas no mesmo tipo de dia (útil, férias, sábado, domingo/feriado) e horário (±1 h) → poucos dados. Os votos têm peso pelo tempo (meia-vida de 30 min) e a estimativa é suavizada pelo histórico. Cada região informa a `source`, a `confidence` e o que a linha de base mostraria (`baseline_level`). Detalhes em `docs/FONTES.md`, seção 3.5.
+
+### LGPD
+O cadastro exige `accept_privacy: true`. Depois de `RETENTION_DAYS` (90), as posições são arredondadas (~110 m) e desvinculadas do usuário: a API faz isso ao subir e uma vez por dia. Para rodar na hora: `python -m app.cli.apply_retention`. Defina `PRIVACY_CONTACT` com o contato do responsável. O clima (Open-Meteo) é só registrado; desligue com `WEATHER_ENABLED=false`.
 
 ### Regras da classificação
 - `ID = N_sim / (N_sim + N_não)` dentro da janela (padrão: 60 min).
@@ -74,6 +89,8 @@ Na raiz do repositório:
 docker compose up -d --build
 # Zonas de Ouro Branco (cidade inteira: 30 de bairro + 24 polos de atração):
 docker compose exec backend python -m app.cli.seed_regions /data/regioes/ouro_branco_zonas.geojson --city "Ouro Branco" --state MG --replace --prune
+# Feriados municipais e férias escolares (preencha o CSV antes):
+docker compose exec backend python -m app.cli.seed_calendar /data/calendario/ouro_branco.csv --city "Ouro Branco" --state MG
 # Estacionamentos do OpenStreetMap (9 em Ouro Branco):
 docker compose exec backend python -m app.cli.seed_parking_lots /data/raw/osm_ouro_branco_estacionamentos_2026-11-26.json --city "Ouro Branco" --state MG
 # Administrador:
