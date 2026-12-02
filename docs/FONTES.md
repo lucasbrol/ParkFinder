@@ -75,6 +75,18 @@ A busca por limites oficiais de bairros encontrou apenas o Plano Diretor e a lei
 
 **Observação sobre a cobertura:** o comércio está pouco mapeado no OSM (13 lojas e 5 restaurantes). Escolas (20), igrejas (49) e praças e parques (39) estão bem representados. O gerador aceita um CSV de pontos levantados em campo (`--extra`) para completar o comércio.
 
+### 1.7 Feriados e calendário (tipo do dia no histórico)
+
+Os feriados nacionais são calculados pelo sistema ([`backend/app/services/calendar.py`](../backend/app/services/calendar.py)):
+- BRASIL. **Lei nº 662, de 6 de abril de 1949**. Declara feriados nacionais os dias 1º de janeiro, 1º de maio, 7 de setembro, 15 de novembro e 25 de dezembro. Disponível em: https://www.planalto.gov.br/ccivil_03/leis/l0662.htm. Acesso em: 1 dez. 2026. (Com as alterações das Leis nº 10.607/2002, que inclui 21 de abril, e nº 14.759/2023, que inclui 20 de novembro, Dia Nacional de Zumbi e da Consciência Negra.)
+- BRASIL. **Lei nº 6.802, de 30 de junho de 1980**. Declara feriado nacional o dia 12 de outubro, consagrado a Nossa Senhora Aparecida. Disponível em: https://www.planalto.gov.br/ccivil_03/leis/l6802.htm. Acesso em: 1 dez. 2026.
+- BRASIL. **Lei nº 9.093, de 12 de setembro de 1995**. Dispõe sobre feriados (civis e religiosos; os municipais são definidos em lei municipal). Disponível em: https://www.planalto.gov.br/ccivil_03/leis/l9093.htm. Acesso em: 1 dez. 2026. (Base para cadastrar os feriados municipais de Ouro Branco à parte.)
+- MEEUS, J. **Astronomical algorithms**. 2. ed. Richmond: Willmann-Bell, 1998. (Algoritmo da data da Páscoa no calendário gregoriano, base do Carnaval, da Sexta-feira Santa e de Corpus Christi.)
+
+> ⚠️ Conferir o texto das leis antes de citar (foram listadas a partir do conhecimento do domínio, não lidas nesta data). Carnaval e Corpus Christi são **pontos facultativos** na esfera federal, definidos por portaria anual. Entram como feriado no sistema porque o movimento do comércio nesses dias é de feriado (decisão de projeto, Seção 4).
+
+**Feriados municipais e férias escolares** de Ouro Branco: arquivo [`data/calendario/ouro_branco.csv`](../data/calendario/ouro_branco.csv), por enquanto **vazio**, a preencher com a lei municipal e o calendário escolar oficiais. A carga é feita pelo comando `seed_calendar`.
+
 ---
 
 ## 2. Ferramentas e serviços
@@ -112,6 +124,11 @@ FastAPI, PostgreSQL/PostGIS, Docker, JWT e bcrypt já estão referenciados no TC
 - REACT NATIVE MAPS CONTRIBUTORS. **react-native-maps**. Versão 1.29. Disponível em: https://github.com/react-native-maps/react-native-maps. Acesso em: 26 nov. 2026. (Mapa nativo com polígonos das regiões, marcadores de estacionamento e camada de tiles do OSM.)
 - OPENSTREETMAP FOUNDATION. **Tile Usage Policy**. Disponível em: https://operations.osmfoundation.org/policies/tiles/. Acesso em: 26 nov. 2026. (Os tiles padrão do OSM servem para o protótipo e exigem atribuição visível ("© OpenStreetMap", exibida no mapa). Uso em escala exige outro provedor de tiles.)
 - SOFTWARE MANSION. **react-native-svg**. Versão 15.16. Disponível em: https://github.com/software-mansion/react-native-svg. Acesso em: 26 nov. 2026. (Medidor circular da chance de estacionar.)
+
+### 2.4 Clima e fuso horário (adotados em 01/12/2026)
+
+- ZIPPENFENIG, P. **Open-Meteo.com Weather API**. Zenodo, 2023. DOI: 10.5281/zenodo.7970649. Disponível em: https://open-meteo.com. Acesso em: 1 dez. 2026. (Clima atual registrado em cada contribuição: código do tempo, temperatura e precipitação. É gratuito, não exige chave e tem licença CC BY 4.0, que exige atribuição. A consulta usa a posição da cidade, não a do usuário.)
+- PYTHON SOFTWARE FOUNDATION. **tzdata**: IANA time zone database for Python. Disponível em: https://pypi.org/project/tzdata/. Acesso em: 1 dez. 2026. (Fuso America/Sao_Paulo para agrupar o histórico por hora local.)
 
 ---
 
@@ -154,6 +171,41 @@ FastAPI, PostgreSQL/PostGIS, Docker, JWT e bcrypt já estão referenciados no TC
 
 **Resultado:** 54 zonas (30 de bairro + 24 polos) cobrindo 15,9 km² de área urbana.
 
+### 3.5 Mitigação do *cold start* (estimativa em cascata)
+
+- GELMAN, A. *et al.* **Bayesian data analysis**. 3. ed. Boca Raton: CRC Press, 2013. (Modelo beta-binomial: suavização de uma proporção por uma priori, equivalente a somar "pseudo-observações".)
+- LAPLACE, P.-S. **Essai philosophique sur les probabilités**. Paris: Courcier, 1814. (Regra da sucessão, (s + 1)/(n + 2), usada na taxa histórica para nunca chegar a exatamente 0% ou 100%.)
+- SCHEIN, A. I. *et al.* Methods and metrics for cold-start recommendations. In: ACM SIGIR CONFERENCE ON RESEARCH AND DEVELOPMENT IN INFORMATION RETRIEVAL, 25., 2002, Tampere. **Proceedings** [...]. New York: ACM, 2002. p. 253-260. DOI: 10.1145/564376.564421. (Origem do termo *cold start* em sistemas com poucos dados iniciais.)
+
+> ⚠️ As três referências acima vêm do conhecimento do domínio e não foram consultadas nesta data: confira os dados bibliográficos antes de citar.
+
+**Método (01/12/2026)**, em [`backend/app/services/coldstart.py`](../backend/app/services/coldstart.py) (lógica pura, com testes em `tests/unit/test_coldstart.py`):
+1. **Agora, na zona** (`live_zone`): é o modelo do TCC I, com o mínimo de 5 pessoas na última hora.
+2. **Agora, no bairro** (`live_area`): se a zona não atinge o mínimo, junta o bairro e os seus polos.
+3. **Histórico** (`history`): últimas 8 semanas, **mesmo tipo de dia** (dia útil, dia útil de férias escolares, sábado, domingo/feriado; Seção 1.7) e **mesma faixa de horário** (hora local ±1 h). Cada pessoa conta uma vez por região por dia, e são precisas pelo menos 8 respostas. Em dia útil de férias com pouco histórico, usa o dos dias úteis comuns.
+4. **Poucos dados** (`none`): nenhuma das anteriores.
+
+Refinamentos:
+- **Peso pelo tempo**: peso = 0,5^(idade/30 min), um decaimento exponencial com meia-vida de 30 min dentro da janela de 1 h.
+- **Suavização**: quando há histórico, o índice é (F + k·p₀)/(W + k), com k = 2, em que F e W são as somas ponderadas de votos favoráveis e totais e p₀ é a taxa histórica pela regra de Laplace.
+- **Reportes**: evento/feira e estacionamento fechado multiplicam o índice por 0,8. É uma hipótese a validar pelo Brier.
+
+A cada estimativa, o sistema guarda a **origem** e a **confiança** (alta, média ou baixa) e calcula também a **linha de base** do TCC I. Cada viagem registra as duas, e a entidade `Prediction` passa a ser preenchida. A rota `/cities/{id}/prediction-evaluation` compara o Brier das duas **nas mesmas viagens** e conta quantas viagens só a cascata conseguiu cobrir. Todos os parâmetros ficam no `.env`, e `?model=baseline` reproduz o modelo original.
+
+### 3.6 Reportes de eventos ("Reportar algo")
+
+**Uso:** crowdsensing **participativo de eventos** (GUO *et al.*, 2015, já citado no TCC I), inspirado nos alertas de aplicativos de navegação como o Waze. Tipos: rua fechada, evento/feira, fiscalização, estacionamento fechado e outro.
+- Cada tipo expira sozinho (de 2 a 4 h). Quem passa perto responde "ainda está aí?": "sim" estende a validade (até 12 h no total), e dois "não" a mais que os "sim" encerram o reporte.
+- Um reporte igual a até 150 m vira confirmação em vez de duplicata. Há um limite de 10 reportes por pessoa por hora.
+- Rua fechada e fiscalização **não** mudam a chance da zona: uma rua não representa a zona inteira, e zerar pioraria o Brier. Elas aparecem como aviso.
+
+### 3.7 LGPD (detalhamento da Seção 4.10 do TCC I)
+
+Base: BRASIL, Lei nº 13.709/2018 (já citada no TCC I), arts. 7º, 8º (consentimento), 15 e 16 (término do tratamento) e 18 (direitos do titular). Implementação em [`backend/app/services/privacy_service.py`](../backend/app/services/privacy_service.py):
+- **Política de Privacidade versionada**, servida pela API (`/legal/privacy`). O cadastro exige o aceite, e uma nova versão pede novo aceite no app.
+- **Direitos do titular**: baixar todos os dados em JSON (acesso e portabilidade), limpar o histórico de destinos e excluir a conta (pede a senha; favoritos apagados; contribuições anonimizadas e mantidas nas estatísticas).
+- **Retenção de 90 dias**: depois do prazo, a posição é arredondada numa grade de 0,001° (cerca de 110 m), e o vínculo com o usuário e a precisão do GPS são removidos. Roda ao subir a API e depois uma vez por dia (comando `apply_retention`).
+
 ---
 
 ## 4. Decisões de projeto (mudanças e detalhamentos em relação ao TCC I)
@@ -191,3 +243,11 @@ Registro para a monografia do TCC II: o que mudou em relação ao documento do T
 | 27/11/2026 | A disponibilidade pode ser pedida **sem os polígonos** (`?geometry=false`). O app baixa os polígonos uma vez e atualiza só os níveis a cada 30 s (12 KB em vez de 171 KB). | Economia de dados móveis e bateria com 54 zonas. |
 | 27/11/2026 | App: abas JavaScript (`expo-router/js-tabs`) no lugar das abas nativas. | Na barra nativa do iOS o conteúdo passa por baixo, e ela cobria os botões inferiores do mapa. |
 | 27/11/2026 | **Verificação de e-mail adiada.** | Exige um provedor de envio de e-mail (conta, credenciais, domínio) e aumenta a barreira de entrada justamente na fase de recrutar voluntários para a coleta. Proposta para mais adiante: código de 6 dígitos por e-mail, exigido só para contribuir. |
+| 01/12/2026 | **LGPD implementada**: política versionada com aceite obrigatório, exportar dados, limpar histórico, excluir conta e **retenção de 90 dias** com anonimização (Seção 3.7). | Detalha a Seção 4.10 do TCC I. O prazo de 90 dias foi escolhido pelo autor. |
+| 01/12/2026 | **Destinos recentes e favoritos** (Casa, Trabalho e outros), como no Waze. | Pedido do autor: escolher destinos frequentes com um toque. Os recentes vêm das próprias viagens (não há dado novo) e somem ao limpar o histórico. |
+| 01/12/2026 | **Estimativa em cascata** zona → bairro → histórico, com peso pelo tempo e suavização (Seção 3.5). O modelo do TCC I continua calculado como linha de base. | Mitiga o *cold start* (Seção 4.7 do TCC I), agravado pelas 54 zonas. A comparação pelo Brier nas mesmas viagens vira resultado do TCC II. |
+| 01/12/2026 | O histórico usa **horário e tipo de dia** (feriados nacionais calculados; municipais e férias escolares cadastrados). **Clima só registrado**, fora do cálculo. | Pergunta do autor: horário, dia da semana, feriados e férias influenciam. O clima dividiria ainda mais os poucos dados, por isso fica guardado para modelos futuros (Seção 4.13 do TCC I). |
+| 01/12/2026 | A entidade **`Prediction`** passa a ser preenchida a cada viagem (origem, índice, confiança, versão do modelo). | Era reservada no TCC I. Agora documenta o que foi mostrado ao motorista. |
+| 01/12/2026 | **"Reportar algo"**: eventos temporários com expiração e confirmação (Seção 3.6). Só evento/feira e estacionamento fechado reduzem a chance (×0,8). | Ideia do autor. Zerar a chance de uma zona inteira por uma rua fechada pioraria as previsões. |
+| 01/12/2026 | **Placas de pare e locais proibidos** (mapa colaborativo permanente) ficam para depois ou como trabalho futuro. | Exige validação por várias confirmações e esbarra na precisão do GPS (5 a 15 m). A licença ODbL do OSM impede copiar dados do app para o OSM sem cuidado. Não ajuda no *cold start*. |
+| 01/12/2026 | `seed_regions --replace` passa a **atualizar a região no lugar** (mesmo id) e liga cada polo ao seu bairro (`parent_id`). | Antes, apagar e recriar desligava o histórico das contribuições da região. |
