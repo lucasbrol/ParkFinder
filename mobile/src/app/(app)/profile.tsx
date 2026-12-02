@@ -1,14 +1,15 @@
-/** Perfil: progresso (incentivos), conquistas e histórico de viagens. */
-import { useFocusEffect } from 'expo-router';
+/** Perfil: progresso (incentivos), conquistas, viagens, lugares salvos e privacidade (LGPD). */
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { DeleteAccountModal } from '@/components/delete-account-modal';
 import { Button, Card } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { colors, levels, radius } from '@/lib/theme';
-import type { Progress, Trip } from '@/lib/types';
+import { colors, levels, PLACE_ICON, radius, sourceText } from '@/lib/theme';
+import type { Progress, SavedPlace, Trip } from '@/lib/types';
 
 const STATUS: Record<Trip['status'], string> = {
   active: 'A caminho',
@@ -23,17 +24,21 @@ function formatDate(iso: string) {
 }
 
 export default function ProfileScreen() {
-  const { user, signOut } = useAuth();
+  const { user, policy, signOut, deleteAccount } = useAuth();
   const [progress, setProgress] = useState<Progress | null>(null);
   const [trips, setTrips] = useState<Trip[]>([]);
+  const [places, setPlaces] = useState<SavedPlace[]>([]);
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [p, t] = await Promise.all([api.progress(), api.myTrips()]);
+      const [p, t, pl] = await Promise.all([api.progress(), api.myTrips(), api.places()]);
       setProgress(p);
       setTrips(t);
+      setPlaces(pl);
     } catch (e) {
       Alert.alert('Erro ao carregar', (e as Error).message);
     } finally {
@@ -46,6 +51,59 @@ export default function ProfileScreen() {
       load();
     }, [load]),
   );
+
+  function removePlace(place: SavedPlace) {
+    Alert.alert(`Remover "${place.name}"?`, place.label ?? undefined, [
+      { text: 'Voltar', style: 'cancel' },
+      {
+        text: 'Remover',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.deletePlace(place.id);
+            setPlaces((cur) => cur.filter((p) => p.id !== place.id));
+          } catch (e) {
+            Alert.alert('Não foi possível remover', (e as Error).message);
+          }
+        },
+      },
+    ]);
+  }
+
+  async function exportData() {
+    setExporting(true);
+    try {
+      const data = await api.exportData();
+      // Compartilha o JSON (salvar em Arquivos, enviar por e-mail...): direito de acesso e portabilidade.
+      await Share.share({ title: 'Meus dados do ParkFinder', message: JSON.stringify(data, null, 2) });
+    } catch (e) {
+      Alert.alert('Não foi possível exportar', (e as Error).message);
+    } finally {
+      setExporting(false);
+    }
+  }
+
+  function confirmClearHistory() {
+    Alert.alert(
+      'Limpar histórico de destinos?',
+      'Suas viagens deixam de aparecer aqui e nos destinos recentes. As respostas continuam contando, de forma anônima.',
+      [
+        { text: 'Voltar', style: 'cancel' },
+        {
+          text: 'Limpar',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await api.clearHistory();
+              await load();
+            } catch (e) {
+              Alert.alert('Não foi possível limpar', (e as Error).message);
+            }
+          },
+        },
+      ],
+    );
+  }
 
   const toNext =
     progress?.next_level_points != null
@@ -67,7 +125,7 @@ export default function ProfileScreen() {
               <View style={styles.bar}>
                 <View style={[styles.barFill, { width: `${Math.round(Math.min(1, toNext) * 100)}%` }]} />
               </View>
-              <Text style={styles.muted}>
+              <Text style={styles.mutedLight}>
                 {progress.next_level
                   ? `Faltam ${progress.next_level_points! - progress.points} pontos para ${progress.next_level}`
                   : 'Nível máximo alcançado!'}
@@ -117,6 +175,7 @@ export default function ProfileScreen() {
                     {t.shown_index != null && t.shown_level !== 'insufficient'
                       ? `${Math.round(t.shown_index * 100)}%`
                       : levels[t.shown_level].short}
+                    {t.shown_source && t.shown_source !== 'none' ? ` · ${sourceText[t.shown_source]}` : ''}
                   </Text>
                 )}
               </View>
@@ -125,8 +184,43 @@ export default function ProfileScreen() {
           ))
         )}
 
+        <Text style={styles.section}>Lugares salvos</Text>
+        {places.length === 0 ? (
+          <Text style={styles.muted}>Salve Casa, Trabalho e outros lugares pelo botão ☆ ao escolher um destino.</Text>
+        ) : (
+          places.map((p) => (
+            <Card key={p.id} style={styles.trip}>
+              <Text style={styles.placeIcon}>{PLACE_ICON[p.kind]}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.tripTitle}>{p.name}</Text>
+                {p.label && (
+                  <Text style={styles.muted} numberOfLines={1}>
+                    {p.label}
+                  </Text>
+                )}
+              </View>
+              <Pressable hitSlop={10} onPress={() => removePlace(p)} accessibilityLabel={`Remover ${p.name}`}>
+                <Text style={styles.remove}>✕</Text>
+              </Pressable>
+            </Card>
+          ))
+        )}
+
+        <Text style={styles.section}>Privacidade e dados</Text>
+        <Card style={styles.privacy}>
+          <Text style={styles.muted}>
+            Suas posições exatas ficam ligadas à conta por até {policy?.retention_days ?? 90} dias; depois são
+            arredondadas e anonimizadas (LGPD).
+          </Text>
+          <Button title="Ver Política de Privacidade" variant="secondary" onPress={() => router.push('/privacy')} />
+          <Button title="Baixar meus dados" variant="secondary" onPress={exportData} loading={exporting} />
+          <Button title="Limpar histórico de destinos" variant="secondary" onPress={confirmClearHistory} />
+          <Button title="Excluir minha conta" variant="ghost" onPress={() => setDeleting(true)} />
+        </Card>
+
         <Button title="Sair" variant="secondary" onPress={signOut} style={{ marginTop: 16 }} />
       </ScrollView>
+      <DeleteAccountModal visible={deleting} onConfirm={deleteAccount} onClose={() => setDeleting(false)} />
     </SafeAreaView>
   );
 }
@@ -150,6 +244,7 @@ const styles = StyleSheet.create({
   bar: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
   barFill: { height: 10, borderRadius: 5, backgroundColor: '#FBBF24' },
   muted: { fontSize: 13, color: colors.textMuted },
+  mutedLight: { fontSize: 13, color: '#BFDBFE' },
   stats: { flexDirection: 'row', gap: 10 },
   stat: { flex: 1, alignItems: 'center', padding: 12 },
   statValue: { fontSize: 24, fontWeight: '800', color: colors.text },
@@ -173,4 +268,7 @@ const styles = StyleSheet.create({
   tripTitle: { fontSize: 15, fontWeight: '700', color: colors.text },
   tripChance: { fontSize: 12, fontWeight: '700', marginTop: 2 },
   tripResult: { fontSize: 22 },
+  placeIcon: { fontSize: 22 },
+  remove: { fontSize: 16, color: colors.textMuted, padding: 4 },
+  privacy: { gap: 10 },
 });

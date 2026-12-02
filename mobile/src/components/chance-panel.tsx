@@ -1,58 +1,109 @@
-/** Bloco "chance de estacionar" usado na prévia do destino e durante a viagem. */
+/**
+ * Bloco "chance de estacionar" usado na prévia do destino e durante a viagem.
+ * Diz de onde veio a estimativa (agora na região, agora no bairro ou pelo histórico),
+ * com qual confiança, e mostra os reportes ativos na região.
+ */
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ChanceGauge } from '@/components/chance-gauge';
-import { colors, levels } from '@/lib/theme';
-import type { AvailabilityProperties } from '@/lib/types';
+import { colors, levels, reportKinds } from '@/lib/theme';
+import type { AvailabilityProperties, ReportKind } from '@/lib/types';
+
+const CONFIDENCE = { high: 'Confiança alta', medium: 'Confiança média', low: 'Confiança baixa', none: '' };
+
+export interface ChanceContext {
+  windowMinutes: number;
+  /** Ex.: "dias úteis", "sábados", "domingos e feriados". */
+  dayTypeLabel?: string | null;
+  hour?: number | null;
+}
+
+function windowText(minutes: number) {
+  return minutes === 60 ? 'na última hora' : `nos últimos ${minutes} min`;
+}
+
+function describe(a: AvailabilityProperties, ctx: ChanceContext): string {
+  const people = (n: number) => `${n} ${n === 1 ? 'motorista' : 'motoristas'}`;
+  switch (a.source) {
+    case 'live_zone':
+      return `Baseado em ${people(a.total)} ${windowText(ctx.windowMinutes)}: ${a.found_count} encontraram vaga.`;
+    case 'live_area':
+      return `Poucos dados nesta região, então estimamos pelo bairro, com quem informou ${windowText(ctx.windowMinutes)}.`;
+    case 'history': {
+      const when = ctx.dayTypeLabel && ctx.hour != null ? ` em ${ctx.dayTypeLabel}, por volta das ${ctx.hour}h` : '';
+      return `Ninguém informou agora. Costuma ser assim${when} (${a.history_total} respostas nas últimas semanas).`;
+    }
+    default:
+      return a.total === 0
+        ? `Ninguém informou nada aqui ${windowText(ctx.windowMinutes)}. Seja o primeiro!`
+        : `Só ${people(a.total)} ${a.total === 1 ? 'informou' : 'informaram'} recentemente; precisamos de mais respostas.`;
+  }
+}
 
 export function ChancePanel({
   availability,
-  windowMinutes,
+  context,
   gaugeSize = 112,
 }: {
   availability: AvailabilityProperties | null;
-  windowMinutes: number;
+  context: ChanceContext;
   gaugeSize?: number;
 }) {
   const level = availability?.level ?? null;
   const info = level ? levels[level] : null;
-
-  let detail: string;
-  if (!availability) {
-    detail = 'Este destino ainda não faz parte das regiões monitoradas.';
-  } else if (availability.level === 'insufficient') {
-    const n = availability.total;
-    detail =
-      n === 0
-        ? `Ninguém informou nada aqui na última ${windowMinutes === 60 ? 'hora' : `${windowMinutes} min`}. Seja o primeiro!`
-        : `Só ${n} ${n === 1 ? 'motorista informou' : 'motoristas informaram'} recentemente; precisamos de pelo menos 5.`;
-  } else {
-    detail = `Baseado em ${availability.total} motoristas na última ${windowMinutes === 60 ? 'hora' : `${windowMinutes} min`}: ${availability.found_count} encontraram vaga.`;
-  }
+  const detail = availability
+    ? describe(availability, context)
+    : 'Este destino ainda não faz parte das regiões monitoradas.';
+  const alerts = Object.entries(availability?.alerts ?? {}) as [ReportKind, number][];
+  const live = availability?.source === 'live_zone' || availability?.source === 'live_area';
 
   return (
-    <View style={styles.row}>
-      <ChanceGauge level={level} index={availability?.availability_index ?? null} size={gaugeSize} />
-      <View style={styles.text}>
-        {availability && <Text style={styles.region}>{availability.region_name}</Text>}
-        <Text style={[styles.level, { color: info?.color ?? colors.textMuted }]}>{info?.label ?? 'Sem informação'}</Text>
-        <Text style={styles.detail}>{detail}</Text>
-        <View style={styles.live}>
-          <View style={styles.dot} />
-          <Text style={styles.liveText}>Atualiza em tempo real</Text>
+    <View style={styles.wrapper}>
+      <View style={styles.row}>
+        <ChanceGauge level={level} index={availability?.availability_index ?? null} size={gaugeSize} />
+        <View style={styles.text}>
+          {availability && <Text style={styles.region}>{availability.region_name}</Text>}
+          <Text style={[styles.level, { color: info?.color ?? colors.textMuted }]}>
+            {info?.label ?? 'Sem informação'}
+          </Text>
+          <Text style={styles.detail}>{detail}</Text>
+          {availability && availability.source !== 'none' && (
+            <View style={styles.live}>
+              <View style={[styles.dot, { backgroundColor: live ? colors.success : colors.warning }]} />
+              <Text style={styles.liveText}>
+                {live ? 'Atualiza em tempo real' : 'Estimativa pelo histórico'} · {CONFIDENCE[availability.confidence]}
+              </Text>
+            </View>
+          )}
         </View>
       </View>
+      {alerts.length > 0 && (
+        <View style={styles.alerts}>
+          <Text style={styles.alertText}>
+            {alerts
+              .map(([kind, n]) => `${reportKinds[kind].icon} ${reportKinds[kind].label}${n > 1 ? ` (${n})` : ''}`)
+              .join(' · ')}
+          </Text>
+          {availability?.adjusted_by_reports && (
+            <Text style={styles.alertSub}>A chance foi reduzida por causa deste reporte.</Text>
+          )}
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: { gap: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   text: { flex: 1, gap: 4 },
   region: { fontSize: 13, color: colors.textMuted, fontWeight: '600', textTransform: 'uppercase' },
   level: { fontSize: 19, fontWeight: '800' },
   detail: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
   live: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  dot: { width: 8, height: 8, borderRadius: 4 },
   liveText: { fontSize: 11, color: colors.textMuted },
+  alerts: { backgroundColor: '#FFFBEB', borderRadius: 10, padding: 10, gap: 2 },
+  alertText: { fontSize: 13, fontWeight: '600', color: '#92400E' },
+  alertSub: { fontSize: 12, color: '#B45309' },
 });

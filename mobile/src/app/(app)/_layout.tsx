@@ -5,6 +5,8 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { Image, type ColorValue, type ImageSourcePropType } from 'react-native';
 
+import { ConsentScreen } from '@/components/consent-screen';
+import { useAuth } from '@/lib/auth';
 import { colors } from '@/lib/theme';
 
 function icon(source: ImageSourcePropType) {
@@ -15,6 +17,9 @@ function icon(source: ImageSourcePropType) {
 }
 
 export default function AppTabs() {
+  const { needsConsent } = useAuth();
+  // Política nova (ou conta antiga sem aceite): pede o consentimento antes de usar o app (LGPD).
+  if (needsConsent) return <ConsentScreen />;
   return (
     <Tabs
       screenOptions={{

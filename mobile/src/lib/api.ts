@@ -13,9 +13,15 @@ import type {
   City,
   GeocodeResult,
   ParkingLot,
+  PlaceKind,
+  PrivacyPolicy,
   Progress,
+  RecentDestination,
   RegionCollection,
   RegionOut,
+  Report,
+  ReportKind,
+  SavedPlace,
   Trip,
   TripStart,
   User,
@@ -107,9 +113,31 @@ export const api = {
   login: (email: string, password: string) =>
     request<{ access_token: string }>('POST', '/auth/login', { form: { username: email, password } }),
   register: (name: string, email: string, password: string) =>
-    request<User>('POST', '/auth/register', { json: { name, email, password } }),
+    request<User>('POST', '/auth/register', { json: { name, email, password, accept_privacy: true } }),
   me: () => request<User>('GET', '/users/me'),
   progress: () => request<Progress>('GET', '/users/me/progress'),
+
+  // Privacidade (LGPD)
+  privacyPolicy: () => request<PrivacyPolicy>('GET', '/legal/privacy'),
+  consent: (version: string) => request<User>('POST', '/users/me/consent', { json: { version } }),
+  exportData: () => request<Record<string, unknown>>('GET', '/users/me/export'),
+  deleteAccount: (password: string) => request<void>('DELETE', '/users/me', { json: { password } }),
+
+  // Favoritos e destinos recentes
+  places: () => request<SavedPlace[]>('GET', '/users/me/places'),
+  savePlace: (place: { kind: PlaceKind; name?: string; label?: string; latitude: number; longitude: number }) =>
+    request<SavedPlace>('POST', '/users/me/places', { json: place }),
+  deletePlace: (id: number) => request<void>('DELETE', `/users/me/places/${id}`),
+  recentDestinations: () => request<RecentDestination[]>('GET', '/users/me/recent-destinations'),
+  clearHistory: () => request<{ trips_anonymized: number }>('DELETE', '/users/me/recent-destinations'),
+
+  // Reportes ("Reportar algo")
+  cityReports: (cityId: number) => request<Report[]>('GET', `/cities/${cityId}/reports`),
+  createReport: (kind: ReportKind, latitude: number, longitude: number, note?: string) =>
+    request<Report>('POST', '/reports', { json: { kind, latitude, longitude, note } }),
+  voteReport: (id: number, stillThere: boolean) =>
+    request<Report>('POST', `/reports/${id}/vote`, { json: { still_there: stillThere } }),
+  closeReport: (id: number) => request<void>('DELETE', `/reports/${id}`),
 
   // Cidade, regiões e disponibilidade
   cities: () => request<City[]>('GET', '/cities'),

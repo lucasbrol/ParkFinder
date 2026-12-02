@@ -20,6 +20,8 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       {/* "/" apenas redireciona (login ou mapa) e é sempre acessível. */}
       <Stack.Screen name="index" />
+      {/* Política de Privacidade: aberta do cadastro e do perfil. */}
+      <Stack.Screen name="privacy" options={{ presentation: 'modal' }} />
       {/* Sem sessão: só as telas de entrada. Com sessão: o app. */}
       <Stack.Protected guard={!user}>
         <Stack.Screen name="(auth)" />

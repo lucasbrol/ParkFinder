@@ -1,4 +1,4 @@
-import type { AvailabilityLevel } from './types';
+import type { AvailabilityLevel, AvailabilitySource, PlaceKind, ReportKind } from './types';
 
 export const colors = {
   primary: '#1D4ED8',
@@ -24,6 +24,25 @@ export const levels: Record<AvailabilityLevel, { color: string; fill: string; la
     label: 'Poucos dados agora',
     short: 'Sem dados',
   },
+};
+
+/** Origem da estimativa (mitigação do cold start), em texto curto. */
+export const sourceText: Record<AvailabilitySource, string> = {
+  live_zone: 'agora, nesta região',
+  live_area: 'agora, no bairro',
+  history: 'pelo histórico',
+  none: 'poucos dados',
+};
+
+export const PLACE_ICON: Record<PlaceKind, string> = { home: '🏠', work: '💼', other: '⭐' };
+
+/** Tipos de reporte ("Reportar algo"). */
+export const reportKinds: Record<ReportKind, { icon: string; label: string; hint: string }> = {
+  road_closed: { icon: '🚧', label: 'Rua fechada', hint: 'Obra, interdição ou bloqueio' },
+  event: { icon: '🎪', label: 'Evento ou feira', hint: 'Movimento acima do normal' },
+  enforcement: { icon: '👮', label: 'Fiscalização', hint: 'Agente de trânsito ou guincho' },
+  lot_closed: { icon: '⛔', label: 'Estacionamento fechado', hint: 'Fechado ou lotado' },
+  other: { icon: '⚠️', label: 'Outro', hint: 'Algo que atrapalha estacionar' },
 };
 
 export const radius = { sm: 8, md: 14, lg: 22 };

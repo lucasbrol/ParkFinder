@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChancePanel } from '@/components/chance-panel';
 import { FeedbackModal, type FeedbackMode } from '@/components/feedback-modal';
 import { LotBadge, lotFeeText, lotName, ParkingLotRow } from '@/components/parking-lot-row';
+import { ReportCard } from '@/components/report-card';
+import { ReportModal } from '@/components/report-modal';
 import { SearchBar } from '@/components/search-bar';
 import { Button } from '@/components/ui';
 import { useCityData } from '@/hooks/use-city-data';
@@ -20,8 +22,8 @@ import { useUserLocation } from '@/hooks/use-user-location';
 import { api } from '@/lib/api';
 import { distanceMeters, formatDistance, polygonsFromGeometry } from '@/lib/geo';
 import { cancelReminder, onReminderTapped, scheduleFeedbackReminder } from '@/lib/notifications';
-import { colors, levels, radius, shadow } from '@/lib/theme';
-import type { AvailabilityProperties, Destination, ParkingLot, Trip } from '@/lib/types';
+import { colors, levels, radius, reportKinds, shadow } from '@/lib/theme';
+import type { AvailabilityProperties, Destination, ParkingLot, PlaceKind, ReportKind, Trip } from '@/lib/types';
 
 /** Distância para considerar que o motorista chegou ao destino. */
 const ARRIVAL_RADIUS_M = 150;
@@ -31,7 +33,8 @@ const DEFAULT_CENTER = { latitude: -20.5208, longitude: -43.6928 };
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
-  const { city, regions, availability, lots, error, refresh, regionAvailability } = useCityData();
+  const { city, regions, availability, reports, lots, error, refresh, regionAvailability, updateReport } =
+    useCityData();
   const { position, denied } = useUserLocation();
 
   const [destination, setDestination] = useState<Destination | null>(null);
@@ -42,12 +45,19 @@ export default function MapScreen() {
   const [starting, setStarting] = useState(false);
   const [feedbackMode, setFeedbackMode] = useState<FeedbackMode | null>(null);
   const [regionInfo, setRegionInfo] = useState<AvailabilityProperties | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const selectedReport = reports.find((r) => r.id === selectedReportId) ?? null;
 
   const reminderId = useRef<string | null>(null);
   const arrivalHandled = useRef(false);
   const tripFinished = useRef(false);
 
-  const windowMinutes = availability?.window_minutes ?? 60;
+  const chanceContext = {
+    windowMinutes: availability?.window_minutes ?? 60,
+    dayTypeLabel: availability?.day_type_label,
+    hour: availability?.local_hour,
+  };
 
   // Centraliza na cidade quando ela carrega.
   useEffect(() => {
@@ -209,6 +219,58 @@ export default function MapScreen() {
     }
   }
 
+  async function submitReport(kind: ReportKind, note?: string) {
+    if (!position) {
+      Alert.alert('Ative a localização', 'O reporte usa a sua posição atual.');
+      throw new Error('sem localização');
+    }
+    try {
+      const rep = await api.createReport(kind, position.latitude, position.longitude, note);
+      Alert.alert(
+        rep.merged ? 'Já tinham avisado' : 'Obrigado pelo aviso!',
+        rep.merged
+          ? 'Alguém já reportou isso aqui perto. Contamos o seu como confirmação.'
+          : 'Outros motoristas vão ver o aviso no mapa.',
+      );
+      refresh();
+    } catch (e) {
+      Alert.alert('Não foi possível reportar', (e as Error).message);
+      throw e;
+    }
+  }
+
+  function saveFavorite() {
+    if (!destination) return;
+    const save = async (kind: PlaceKind, name?: string) => {
+      try {
+        const place = await api.savePlace({
+          kind,
+          name,
+          label: destination.label,
+          latitude: destination.latitude,
+          longitude: destination.longitude,
+        });
+        Alert.alert('Salvo!', `"${place.name}" aparece ao tocar na busca.`);
+      } catch (e) {
+        Alert.alert('Não foi possível salvar', (e as Error).message);
+      }
+    };
+    const askName = () => {
+      const fallback = destination.label.split(',')[0].slice(0, 60);
+      if (Platform.OS === 'ios') {
+        Alert.prompt('Nome do favorito', undefined, (text) => save('other', text?.trim() || fallback), 'plain-text', fallback);
+      } else {
+        save('other', fallback);
+      }
+    };
+    Alert.alert('Salvar destino', destination.label, [
+      { text: '🏠 Casa', onPress: () => save('home') },
+      { text: '💼 Trabalho', onPress: () => save('work') },
+      { text: '⭐ Outro favorito', onPress: askName },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  }
+
   function centerOnUser() {
     if (!position) return;
     mapRef.current?.animateToRegion({ ...position, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 500);
@@ -270,6 +332,24 @@ export default function MapScreen() {
           </Marker>
         ))}
 
+        {reports.map((rep) => (
+          <Marker
+            key={`rep-${rep.id}`}
+            coordinate={{ latitude: rep.latitude, longitude: rep.longitude }}
+            title={reportKinds[rep.kind].label}
+            description={rep.note ?? undefined}
+            anchor={{ x: 0.5, y: 0.5 }}
+            onPress={() => {
+              if (trip || destination) return; // durante a viagem, só o balão com o título
+              setRegionInfo(null);
+              setSelectedReportId(rep.id);
+            }}>
+            <View style={styles.reportPin}>
+              <Text style={styles.reportPinText}>{reportKinds[rep.kind].icon}</Text>
+            </View>
+          </Marker>
+        ))}
+
         {destination && (
           <Marker coordinate={destination} title={destination.label} pinColor={colors.primary} />
         )}
@@ -301,6 +381,12 @@ export default function MapScreen() {
               <Text style={styles.fabSmallText}>◎</Text>
             </Pressable>
           )}
+          <Pressable
+            style={styles.fabSmall}
+            onPress={() => setReporting(true)}
+            accessibilityLabel="Reportar algo aqui">
+            <Text style={styles.fabReport}>⚠️</Text>
+          </Pressable>
           <Pressable style={styles.fab} onPress={() => setFeedbackMode('spontaneous')}>
             <Text style={styles.fabText}>Vagas aqui agora?</Text>
           </Pressable>
@@ -308,9 +394,24 @@ export default function MapScreen() {
       )}
 
       {/* Região tocada no mapa */}
-      {regionInfo && !destination && !trip && (
+      {regionInfo && !destination && !trip && !selectedReport && (
         <View style={[styles.sheet, styles.regionCard]}>
-          <ChancePanel availability={regionInfo} windowMinutes={windowMinutes} gaugeSize={84} />
+          <ChancePanel availability={regionInfo} context={chanceContext} gaugeSize={84} />
+        </View>
+      )}
+
+      {/* Reporte tocado no mapa */}
+      {selectedReport && !destination && !trip && (
+        <View style={styles.sheet}>
+          <ReportCard
+            report={selectedReport}
+            onChanged={(updated) => {
+              updateReport(selectedReport.id, updated);
+              if (!updated) setSelectedReportId(null);
+              refresh();
+            }}
+            onClose={() => setSelectedReportId(null)}
+          />
         </View>
       )}
 
@@ -324,14 +425,17 @@ export default function MapScreen() {
                 {destination.label}
               </Text>
             </View>
-            <Pressable hitSlop={12} onPress={clearDestination}>
+            <Pressable hitSlop={12} onPress={saveFavorite} accessibilityLabel="Salvar como favorito">
+              <Text style={styles.star}>☆</Text>
+            </Pressable>
+            <Pressable hitSlop={12} onPress={clearDestination} accessibilityLabel="Fechar">
               <Text style={styles.close}>✕</Text>
             </Pressable>
           </View>
           {destRegionId === undefined ? (
             <ActivityIndicator color={colors.primary} style={{ marginVertical: 24 }} />
           ) : (
-            <ChancePanel availability={destAvailability} windowMinutes={windowMinutes} />
+            <ChancePanel availability={destAvailability} context={chanceContext} />
           )}
           <NearbyLots lots={nearby} />
           <Button title="Ir para lá" onPress={startTrip} loading={starting} />
@@ -352,7 +456,7 @@ export default function MapScreen() {
               </Text>
             </View>
           </View>
-          <ChancePanel availability={destAvailability} windowMinutes={windowMinutes} gaugeSize={96} />
+          <ChancePanel availability={destAvailability} context={chanceContext} gaugeSize={96} />
           <NearbyLots lots={nearby} />
           <View style={styles.actions}>
             <Button title="Cancelar" variant="secondary" onPress={confirmCancel} style={{ flex: 1 }} />
@@ -376,6 +480,7 @@ export default function MapScreen() {
         onAnswer={answer}
         onClose={closeFeedback}
       />
+      <ReportModal visible={reporting} onSubmit={submitReport} onClose={() => setReporting(false)} />
     </View>
   );
 }
@@ -438,6 +543,19 @@ const styles = StyleSheet.create({
     ...shadow,
   },
   fabSmallText: { fontSize: 24, color: colors.primary },
+  fabReport: { fontSize: 22 },
+  reportPin: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: '#FFFBEB',
+    borderWidth: 2,
+    borderColor: colors.warning,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  reportPinText: { fontSize: 15 },
+  star: { fontSize: 22, color: colors.warning, marginRight: 8 },
   sheet: {
     position: 'absolute',
     left: 12,

@@ -9,6 +9,51 @@ export interface User {
   role: 'user' | 'admin';
   is_active: boolean;
   created_at: string;
+  privacy_policy_version: string | null;
+  privacy_accepted_at: string | null;
+}
+
+export interface PrivacyPolicy {
+  version: string;
+  retention_days: number;
+  sections: { title: string; body: string }[];
+}
+
+export type PlaceKind = 'home' | 'work' | 'other';
+
+export interface SavedPlace {
+  id: number;
+  kind: PlaceKind;
+  name: string;
+  label: string | null;
+  latitude: number;
+  longitude: number;
+}
+
+export interface RecentDestination {
+  label: string | null;
+  latitude: number;
+  longitude: number;
+  last_used_at: string;
+}
+
+export type ReportKind = 'road_closed' | 'event' | 'enforcement' | 'lot_closed' | 'other';
+
+export interface Report {
+  id: number;
+  city_id: number;
+  region_id: number | null;
+  kind: ReportKind;
+  note: string | null;
+  latitude: number;
+  longitude: number;
+  confirmations: number;
+  denials: number;
+  created_at: string;
+  expires_at: string;
+  mine: boolean;
+  my_vote: boolean | null;
+  merged: boolean;
 }
 
 export interface City {
@@ -35,7 +80,16 @@ export interface AvailabilityProperties {
   found_count: number;
   not_found_count: number;
   total: number;
+  /** live_zone = agora nesta zona; live_area = agora no bairro; history = histórico; none = poucos dados. */
+  source: AvailabilitySource;
+  confidence: 'high' | 'medium' | 'low' | 'none';
+  history_total: number;
+  baseline_level: AvailabilityLevel | null;
+  adjusted_by_reports: boolean;
+  alerts: Partial<Record<ReportKind, number>>;
 }
+
+export type AvailabilitySource = 'live_zone' | 'live_area' | 'history' | 'none';
 
 export interface AvailabilityFeature {
   type: 'Feature';
@@ -49,6 +103,11 @@ export interface AvailabilityCollection {
   evaluated_at: string;
   window_minutes: number;
   min_contributions: number;
+  model: 'baseline' | 'cascade';
+  day_type: 'weekday' | 'weekday_vacation' | 'saturday' | 'sunday_holiday' | null;
+  day_type_label: string | null;
+  holiday_name: string | null;
+  local_hour: number | null;
   features: AvailabilityFeature[];
 }
 
@@ -57,6 +116,8 @@ export interface RegionOut {
   city_id: number;
   name: string;
   source: string | null;
+  kind: 'bairro' | 'polo' | null;
+  parent_id: number | null;
 }
 
 export interface RegionCollection {
@@ -100,6 +161,7 @@ export interface Trip {
   shown_level: AvailabilityLevel | null;
   shown_index: number | null;
   shown_total: number | null;
+  shown_source: AvailabilitySource | null;
   started_at: string;
   arrived_at: string | null;
   feedback_at: string | null;
